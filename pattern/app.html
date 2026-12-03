@@ -2411,6 +2411,7 @@ var FREE_MAX_GRID = 80, FREE_MAX_COLORS = 16, PRO_MAX_GRID = 200, PRO_MAX_COLORS
 var UNLOCK_CODE = 'STITCH-PRO-26';
 var GUMROAD_URL = 'https://kkotthreads.gumroad.com/l/cross-stitch-studio';   /* live product page */
 var LS_PRO = 'stitchstudio.pro.v1';
+var NOTE_ASSUMPTION = ' Skein counts assume 2 strands from an 8 m 6-strand skein (24 m working thread) + 20% waste. Large PDFs work best on a computer.';
 var LS_AUTO = 'stitchstudio.autosave.v1';
 
 var $ = function (sel) { return document.querySelector(sel); };
@@ -3272,14 +3273,14 @@ function updatePlanUI() {
     $('#btnUnlockTop').disabled = true;
     $('#btnUnlockTop').classList.remove('primary');
     $('#btnUnlockTop').classList.add('pro');
-    $('#exportNote').textContent = 'PRO is active. PDF: cover, thread list, overview map, 40 × 40 sheets. Put a real stitched photo first — these two images are supporting shots.';
+    $('#exportNote').textContent = 'PRO is active. PDF: cover, thread list, overview map, 40 × 40 sheets. Put a real stitched photo first — these two images are supporting shots.' + NOTE_ASSUMPTION;
   } else {
     badge.textContent = 'Free';
     badge.className = 'badge free';
     $('#btnUnlockTop').textContent = 'Unlock PRO · $19';
     $('#btnUnlockTop').disabled = false;
     $('#btnUnlockTop').classList.add('primary');
-    $('#exportNote').textContent = 'PRO ($19, one time) adds the print-ready PDF chart and the listing image kit.';
+    $('#exportNote').textContent = 'PRO ($19, one time) adds the print-ready PDF chart and the listing image kit.' + NOTE_ASSUMPTION;
   }
   var mx = maxGrid(), mc = maxColors();
   $('#kMax').textContent = mc;
