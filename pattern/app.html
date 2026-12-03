@@ -518,7 +518,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
             <button class="btn locked pro-target" id="btnPdf" type="button">Print PDF <span class="lock">🔒</span></button>
             <button class="btn locked pro-target" id="btnKit" type="button">Listing kit <span class="lock">🔒</span></button>
           </div>
-          <p class="sub" id="exportNote">PRO ($19, one time) adds the print-ready PDF chart and the listing image kit.</p>
+          <p class="sub" id="exportNote">PRO ($19, one time) adds the print-ready PDF chart and the listing image kit. Skein counts assume 2 strands from an 8 m 6-strand skein (24 m working thread) + 20% waste. Large PDFs work best on a computer.</p>
         </div>
       </section>
 
@@ -1484,13 +1484,13 @@ async function buildPattern(rgba, gw, gh, K, confetti, seed) {
 /* thread statistics for the shopping list */
 function threadStats(palette, ct, strands) {
   var cellCm = 2.54 / ct;
-  var perStitchCm = (2 * Math.SQRT2 * cellCm) + (1.5 * cellCm); /* 2 legs + travel */
+  var perStitchCm = (2 * Math.SQRT2 * cellCm) + (1.5 * cellCm); /* 2 front legs + back/travel */
   var skip = strands || 2;
-  var perStitchMm = perStitchCm * 10 * (skip / 2);
+  var skeinWorkingCm = 800 * (6 / skip); /* 8 m 6-strand skein split into `skip` strands = 2400 cm for 2 strands */
   return palette.map(function (p) {
-    var base = p.count * perStitchMm / 10;      /* cm of working thread */
+    var base = p.count * perStitchCm;            /* cm of working thread */
     var withWaste = base * 1.2;                  /* +20% waste allowance */
-    var skeins = withWaste > 0 ? Math.ceil(withWaste / 400 * 10) / 10 : 0; /* 8 m skein ÷ 2 strands = 400 cm */
+    var skeins = withWaste > 0 ? Math.ceil(withWaste / skeinWorkingCm * 10) / 10 : 0;
     return {
       code: p.code, name: p.name, hex: p.hex, count: p.count,
       metres: Math.round(withWaste / 10) / 10,
@@ -2134,7 +2134,7 @@ async function buildPatternPdf(pat, opts) {
   var title = pdfTitle(opts.title);
   var ct = opts.ct || 14;
   var strands = opts.strands || 2;
-  var stats = threadStats(pat.palette, ct);
+  var stats = threadStats(pat.palette, ct, strands);
   var totalStitches = 0;
   for (var i = 0; i < pat.palette.length; i++) totalStitches += pat.palette[i].count;
 
@@ -2233,8 +2233,8 @@ async function buildPatternPdf(pat, opts) {
       ops += pdfText('How the estimates are calculated', 50, ny + 16, 8, true, '#4d453a');
       ops += pdfText('· ' + strands + ' strands on ' + ct + ' count Aida: ' + N(round2(2 * Math.SQRT2 * 2.54 / ct)) +
         ' cm per X plus travel, ' + N(round2(1.5 * 2.54 / ct)) + ' cm for the jump between stitches.', 50, ny + 30, 7.5, false, '#5f584c');
-      ops += pdfText('· 20% waste allowance added. One 8 m skein split into ' + strands + ' strands gives ' +
-        N(800 / strands) + ' cm of working thread; buy the SKEINS column.', 50, ny + 42, 7.5, false, '#5f584c');
+      ops += pdfText('· 20% waste allowance added. One 8 m 6-strand skein split into ' + strands + ' strands gives ' +
+        N(800 * (6 / strands)) + ' cm of working thread; buy the SKEINS column.', 50, ny + 42, 7.5, false, '#5f584c');
       ops += pdfText('· Total stitches: ' + totalStitches.toLocaleString('en-US') + '  ·  Fabric to cut: ' +
         N(round2(fi.width)) + ' x ' + N(round2(fi.height)) + ' in (with a 2 in border).', 50, ny + 54, 7.5, false, '#5f584c');
       ops += pdfText('· Colors are matched perceptually (CIELAB, dE2000) to a 489-colour DMC table. Always check against a real thread card.', 50, ny + 66, 7.5, false, '#5f584c');
