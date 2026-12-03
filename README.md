@@ -2,16 +2,19 @@
 
 A small static site for an Etsy pattern seller audience: a second storefront set up for you (`/backup/`) and five browser tools for listing day (`/tools/`).
 
-Plain HTML and CSS. No framework, no build step, no server, no analytics. The only external script is Gumroad's checkout overlay on the two pages with live buy buttons.
+Plain HTML and CSS. No framework, no build step, no server, no analytics. The only external script is Gumroad's checkout overlay on the two pages with live buy buttons. The two fonts (Plus Jakarta Sans for headings, Inter for body) are self-hosted woff2 files in `assets/fonts/`, so there is no external font request either.
 
 ```
-index.html            hub: intro, two cards, free checker
-backup/index.html     setup packages, scope table, process, FAQ
-tools/index.html      PrintPacker, four more tools, the $19 pass
+index.html            hub: hero with the before and after preview, stat band,
+                      self vs done-for-you choice, time table, scan cards, checker
+backup/index.html     time table, packages, scope table, process, FAQ
+tools/index.html      PrintPacker hero with the picture, four more tools, the $19 pass
 privacy.html          what happens to files, browser storage, order data
 terms.html            scope, payment, key, refunds, what lifetime means
-style.css             shared styles for every page
-assets/before-after.png  the before and after picture on the tools page
+style.css             shared styles for every page, self-hosted fonts
+assets/fonts/         plus-jakarta-sans-var.woff2 and inter-var.woff2, latin subset,
+                      downloaded from Google Fonts on 3 December 2026
+assets/before-after.png  the before and after picture, now on the hub hero and the tools page
 assets/craftshelf-starter-cover.png  Gumroad cover, Starter, 1280x720
 assets/craftshelf-full-cover.png     Gumroad cover, Full, 1280x720
 assets/craftshelf-starter-thumb.png  Gumroad thumbnail, 600x600
@@ -68,7 +71,7 @@ The site uses relative links only (`../style.css`, `./backup/`, `../index.html`)
 | Refund policy | `terms.html`, `backup/`, `tools/` | Written by the owner, same wording on all three |
 | Contact address | footer of all five pages, privacy, terms | Live: `mailto:paperkit615@gmail.com` |
 | Store build video | `backup/index.html` | No video. The block is replaced by a line about the preview link and the walkthrough |
-| Before and after | `tools/index.html` | `../assets/before-after.png`, 1000x640, 47 KB, the five real PrintPacker file names |
+| Before and after | `index.html`, `tools/index.html` | `assets/before-after.png` on the hub, `../assets/before-after.png` on the tools page, 1000x640, the five real PrintPacker file names |
 | Key reissue, file retention, lifetime, liability cap | `terms.html`, `privacy.html`, `tools/` | Written by the owner |
 | Governing law | `terms.html` section 9 | Filled: Republic of Korea |
 
@@ -105,7 +108,11 @@ python3 test/browser_check.py   # live pages at 1280 px and 390 px, console, lay
 
 To redraw the picture after a colour or copy change: `python3 test/make_before_after.py`.
 
-`browser_check.py` opens all five pages at desktop and mobile width, collects console errors and failed requests, checks for sideways scrolling and for text that runs outside its container, and writes screenshots to `test/out/`.
+`browser_check.py` opens all five pages at desktop and mobile width, collects console errors and failed requests, checks for sideways scrolling and for text that runs outside its container, and writes screenshots to `test/out/`. The full-page desktop shots of the hub, backup and tools pages also land in `/workspace/downloads/` as `craftshelf-v2-hub.png`, `craftshelf-v2-backup.png` and `craftshelf-v2-tools.png`.
+
+## Round 2 redesign notes
+
+The first round used Georgia for headings and a plain system stack for body text. The second round moves to Plus Jakarta Sans (headings) and Inter (body), both loaded from `assets/fonts/` with `@font-face`, so the audit's no-external-script rule still holds. The hub gained an above-the-fold result preview (the before and after picture), a stat band, a self serve versus done-for-you choice, and a time comparison table; the backup page gained the same comparison table with per-package columns. Fear-led copy about Etsy trouble was softened into a second channel and asset ownership framing. The free trial limits, the prices, the Gumroad links, the six policy paragraphs and the contact address did not change.
 
 ## Notes
 

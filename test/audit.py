@@ -228,18 +228,20 @@ def main():
         for prop in ("og:title", "og:description", "og:type"):
             check(prop in text.og, f"{prop} present: {rel}")
 
-        # 5. Assets and scripts
+        # 5. Assets and scripts. The hub sits at the root, so its one picture
+        # is assets/before-after.png; pages in a folder use ../assets/...
+        expected_src = IMAGE if rel == "index.html" else "../" + IMAGE
         check("style.css" in raw, f"links shared style.css relatively: {rel}")
-        stray = [s for s in text.images if s != "../" + IMAGE]
+        stray = [s for s in text.images if s != expected_src]
         check(not stray, f"no stray image files: {rel}", ", ".join(stray))
         if text.images:
-            check(text.images == ["../" + IMAGE],
+            check(text.images == [expected_src],
                   f"the only image is the before and after: {rel}",
                   ", ".join(text.images))
             check(all(alt == IMAGE_ALT for _, alt in text.alts),
                   f"the image carries its alt text: {rel}",
                   "; ".join(alt for _, alt in text.alts))
-            check("../" + IMAGE in raw, f"image path is relative from the page: {rel}")
+            check(expected_src in raw, f"image path is relative from the page: {rel}")
         ext_scripts = [s for s in text.scripts if s]
         allowed = {"https://gumroad.com/js/gumroad.js"}
         check(all(s in allowed for s in ext_scripts),
@@ -389,6 +391,31 @@ def main():
     check(LIFETIME in terms_plain, "terms: meaning of lifetime, verbatim")
     check("[BEFORE_AFTER]" not in read("tools/index.html"),
           "tools page: before and after placeholder is replaced by the picture")
+
+    # 9d. Round 2 redesign: the fonts are self-hosted and the hub previews the
+    # picture. No external font or font CSS may creep in.
+    print()
+    check(os.path.isfile(os.path.join(ROOT, "assets/fonts/plus-jakarta-sans-var.woff2")),
+          "display font is self-hosted: plus-jakarta-sans-var.woff2")
+    check(os.path.isfile(os.path.join(ROOT, "assets/fonts/inter-var.woff2")),
+          "body font is self-hosted: inter-var.woff2")
+    css2 = read("style.css")
+    check("@font-face" in css2 and "assets/fonts/" in css2,
+          "style.css loads the fonts from assets/fonts/")
+    check("fonts.googleapis" not in css2 and "fonts.gstatic" not in css2,
+          "no external font host in style.css")
+    for rel in PAGES:
+        raw = read(rel)
+        check("fonts.googleapis" not in raw and "fonts.gstatic" not in raw,
+              f"no external font host in the page: {rel}")
+        check("Georgia" not in raw, f"no serif font reference in the page: {rel}")
+    check("Georgia" not in css2, "style.css drops the serif display stack")
+    hub2 = Doc(); hub2.feed(read("index.html"))
+    check(hub2.images == ["assets/before-after.png"],
+          "hub previews the before and after picture above the fold",
+          ", ".join(hub2.images))
+    check("compare" in read("index.html") and "compare" in backup_raw,
+          "hub and backup page carry the time comparison table")
 
     # 10. Placeholders
     print()

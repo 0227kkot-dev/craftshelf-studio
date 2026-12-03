@@ -8,7 +8,7 @@ the same shape as a GitHub Pages project address, then loads every page at
     export LD_LIBRARY_PATH=/workspace/.cache/chrome/sysroot/usr/lib/x86_64-linux-gnu
     python3 test/browser_check.py
 
-Screenshots: /workspace/downloads/craftshelf-studio-{hub,backup,tools}.png
+Screenshots: /workspace/downloads/craftshelf-v2-{hub,backup,tools}.png
 and test/out/{desktop,mobile}-<page>.png
 """
 
@@ -49,6 +49,9 @@ OVERLAP_GROUPS = [
     ".hero-grid > *",
     ".tool-hero > *",
     ".card-grid > *",
+    ".path-grid > *",
+    ".scan-grid > *",
+    ".stat-row > *",
     ".price-grid > *",
     ".mini-tools > *",
     ".steps > *",
@@ -108,6 +111,7 @@ LAYOUT_JS = """
   document.querySelectorAll('body *').forEach((el) => {
     if (!visible(el)) return;
     if (el.closest('.table-wrap')) return;
+    if (el.closest('.compare-wrap')) return;
     if (el.closest('.skip')) return;
     const r = el.getBoundingClientRect();
     if (r.right > vw + 1.5 || r.left < -1.5) {
@@ -296,16 +300,7 @@ def run():
                                         full_page=True)
                         if name in SHOT_PAGES:
                             page.screenshot(
-                                path=os.path.join(DOWNLOADS, f"craftshelf-studio-{name}.png"),
-                                full_page=True)
-                        if name == "tools":
-                            page.screenshot(
-                                path=os.path.join(
-                                    DOWNLOADS, "craftshelf-studio-tools-updated.png"),
-                                full_page=True)
-                            page.screenshot(
-                                path=os.path.join(
-                                    DOWNLOADS, "craftshelf-studio-tools-v2.png"),
+                                path=os.path.join(DOWNLOADS, f"craftshelf-v2-{name}.png"),
                                 full_page=True)
                     else:
                         page.screenshot(path=os.path.join(OUT, f"mobile-{name}.png"),
@@ -320,7 +315,7 @@ def run():
             ppage = phone.new_page()
             ppage.goto(base + "tools/index.html", wait_until="load", timeout=30000)
             ppage.wait_for_timeout(600)
-            shot = os.path.join(DOWNLOADS, "craftshelf-studio-before-after-v2.png")
+            shot = os.path.join(DOWNLOADS, "craftshelf-v2-before-after.png")
             ppage.locator("img.before-after").screenshot(path=shot)
             from PIL import Image as PILImage
             with PILImage.open(shot) as im:
