@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Kind of Cross-Stitcher Are You? | CraftShelf Pattern Studio</title>
+<meta name="description" content="A 9-question quiz built from real cross-stitch moments: thread chicken, frogging, gridding, and the finished-but-unframed drawer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CraftShelf Studio">
+<meta property="og:title" content="What Kind of Cross-Stitcher Are You?">
+<meta property="og:description" content="9 real cross-stitcher questions. Get your stitcher type card and try Pattern Studio free.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4b44'/%3E%3Cpath d='M9 12h14M9 16h14M9 20h14' stroke='%23fcfbf7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  .quiz-wrap{max-width:720px;margin:0 auto}
+  .q-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+  .q-bar{flex:1;height:8px;background:#e8e2d5;border-radius:999px;overflow:hidden}
+  .q-bar i{display:block;height:100%;background:var(--accent,#1d4b44);width:0%;transition:width .25s ease}
+  .q-card{background:#fffdf8;border:1px solid #dfd8c8;border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(38,31,22,.04)}
+  .q-card h2{font-size:clamp(1.25rem,2.6vw,1.6rem);margin:6px 0 18px;line-height:1.35}
+  .opt-list{display:grid;gap:10px}
+  .opt-btn{text-align:left;width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid #dfd8c8;background:#fcfaf5;color:#221d16;font:inherit;font-size:15px;line-height:1.45;cursor:pointer;transition:border-color .15s,background .15s,transform .08s}
+  .opt-btn:hover{border-color:#1d4b44;background:#f3f8f6}
+  .opt-btn:active{transform:scale(.995)}
+  .res-card{background:#fffdf8;border:1px solid #dfd8c8;border-radius:18px;padding:26px;text-align:left}
+  .res-badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#edf5f2;color:#1d4b44;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+  .res-title{font-size:clamp(1.6rem,3.4vw,2.2rem);margin:10px 0 8px}
+  .res-sub{font-size:16px;color:#5a5247;margin:0 0 18px;line-height:1.55}
+  .res-traits{display:grid;gap:8px;padding:16px;border-radius:12px;background:#f7f3ea;margin-bottom:20px;font-size:14.5px}
+  .res-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .res-canvas-wrap{margin:16px 0 20px;text-align:center}
+  .res-canvas-wrap canvas{max-width:100%;height:auto;border-radius:12px;border:1px solid #dfd8c8}
+  .cta-box{padding:20px;border-radius:14px;background:#edf5f2;border:1px solid #c9dfd6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .cta-box p{margin:4px 0 0;font-size:14px;color:#354a44}
+  .copied-toast{font-size:13px;color:#1d4b44;font-weight:600;margin-left:6px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name"><b>CraftShelf</b> Studio</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../backup/">Backup store</a>
+      <a href="../tools/">Browser tools</a>
+      <a href="./" aria-current="page">Pattern Studio</a>
+      <a href="https://0227kkot-dev.github.io/second-store-kit/checker.html">Free checker</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section">
+    <div class="container quiz-wrap">
+      <div class="section-head" style="margin-bottom:24px;">
+        <span class="eyebrow">9 real stitcher questions</span>
+        <h1>What kind of cross-stitcher are you?</h1>
+        <p class="lede">Thread chicken, frogging, gridding, and the finished-but-unframed drawer. Takes 60 seconds, no sign-up.</p>
+      </div>
+
+      <div id="quizApp">
+        <div class="q-progress">
+          <span id="qStep">Question 1 of 9</span>
+          <div class="q-bar"><i id="qBar"></i></div>
+        </div>
+        <div class="q-card" id="qCard"></div>
+      </div>
+
+      <div id="resultApp" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name"><b>CraftShelf</b> Studio</span>
+        </a>
+        <p>A second storefront and browser tools for people who sell digital patterns.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="../index.html">Home</a>
+        <a href="../backup/">Backup store setup</a>
+        <a href="../tools/">Browser tools</a>
+        <a href="./">Pattern Studio</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>Not affiliated with Etsy, Gumroad, or Pinterest.</p>
+      <p class="contact-line">Contact: <a href="mailto:paperkit615@gmail.com">paperkit615@gmail.com</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var QUESTIONS = [
+    {
+      q: "You are 40 stitches into a block and realize you are off by one square.",
+      opts: [
+        { t: "Frog it all immediately. If I leave it, my eye will go straight there forever.", k: "perf" },
+        { t: "Fudge the next two rows so nobody else will ever notice.", k: "gamble" },
+        { t: "Put the hoop down and start a completely different WIP to cool off.", k: "wip" },
+        { t: "Check the chart math twice, then mark the adjusted grid line in my notes.", k: "arch" }
+      ]
+    },
+    {
+      q: "Five stitches left in the color, and your tail is about 5 cm long.",
+      opts: [
+        { t: "Play thread chicken. I can make the eye of the needle work.", k: "gamble" },
+        { t: "Cut a fresh length. Short tails ruin the tension.", k: "perf" },
+        { t: "Dig through the project bag for a leftover bobbin that is close enough.", k: "wip" },
+        { t: "Finish three stitches cleanly, secure it properly, then re-thread.", k: "arch" }
+      ]
+    },
+    {
+      q: "How do you start a new piece of Aida?",
+      opts: [
+        { t: "Fold in four, find the exact center, and grid every 10 squares first.", k: "perf" },
+        { t: "Top-left corner, counting carefully from the edge.", k: "arch" },
+        { t: "Dead center of the biggest bold color so it feels like progress fast.", k: "gamble" },
+        { t: "After spending two hours organizing the DMC bobbins and snapping a flat-lay photo.", k: "wip" }
+      ]
+    },
+    {
+      q: "Be honest: what does the back of your hoop look like?",
+      opts: [
+        { t: "Almost as neat as the front. Pin stitches and zero long jumps.", k: "perf" },
+        { t: "Readable, with tidy vertical lines where I parked or traveled.", k: "arch" },
+        { t: "Chaotic knots. Nobody is framing the back.", k: "gamble" },
+        { t: "I have not seen the back in weeks because it stays in the Q-snap.", k: "wip" }
+      ]
+    },
+    {
+      q: "Where is your needle right now when you stand up for tea?",
+      opts: [
+        { t: "Parked safely on my favorite enamel needle minder.", k: "perf" },
+        { t: "Stuck right into the arm of the sofa or my shirt collar.", k: "gamble" },
+        { t: "Threaded in the next symbol square so I remember where I left off.", k: "arch" },
+        { t: "Somewhere in one of three project bags. Probably.", k: "wip" }
+      ]
+    },
+    {
+      q: "You open a chart and see 14 single confetti stitches scattered across the background.",
+      opts: [
+        { t: "Drop the confetti down or merge them. Life is too short for 14 ends.", k: "arch" },
+        { t: "Stitch every single one. That shading is what makes it pop.", k: "perf" },
+        { t: "Skip them for later, then forget they exist.", k: "gamble" },
+        { t: "Buy two more clean minimalist patterns while avoiding that page.", k: "wip" }
+      ]
+    },
+    {
+      q: "How many unfinished projects (WIPs) are currently in your basket?",
+      opts: [
+        { t: "One. I am strictly monogamous until the last backstitch.", k: "perf" },
+        { t: "Two or three, rotated by mood and lighting.", k: "arch" },
+        { t: "Six or more, plus three patterns I bought just for the palette.", k: "wip" },
+        { t: "I do not count them. Counting kills the joy.", k: "gamble" }
+      ]
+    },
+    {
+      q: "What happens when you visit the craft store for just one skein of DMC 310?",
+      opts: [
+        { t: "I walk out with only 310 and check it off my list.", k: "arch" },
+        { t: "I check my inventory app first so I do not buy a fourth duplicate.", k: "perf" },
+        { t: "Somehow I leave with six variegated threads and new linen.", k: "wip" },
+        { t: "I grab 310 and a random bright color because it looked lonely.", k: "gamble" }
+      ]
+    },
+    {
+      q: "You finish the very last stitch. What happens next?",
+      opts: [
+        { t: "Warm bath, gentle roll in a towel, iron face-down, framed the same week.", k: "perf" },
+        { t: "Snap a quick photo in good daylight, then put it in the finished-but-unframed drawer.", k: "wip" },
+        { t: "Already looking up the next photo to turn into a chart tonight.", k: "arch" },
+        { t: "Realize I missed one half-stitch in the corner and just Sharpie-dot it? No, wait...", k: "gamble" }
+      ]
+    }
+  ];
+
+  var RESULTS = {
+    perf: {
+      badge: "Stitcher Type 01",
+      title: "The Frog-Free Perfectionist",
+      sub: "You grid before you stitch, respect tension, and can show the back of your hoop without flinching.",
+      traits: [
+        "Signature move: Checking the 10x10 grid twice before the first X.",
+        "Weakness: Frogging 80 stitches over a single misaligned cell.",
+        "Ideal next chart: Clean 14-count pieces with crisp symbol sheets."
+      ],
+      color: "#1d4b44"
+    },
+    gamble: {
+      badge: "Stitcher Type 02",
+      title: "The Thread-Chicken Gambler",
+      sub: "You live on the edge of a 4 cm tail and believe fudging one row is an ancient folk art.",
+      traits: [
+        "Signature move: Winning thread chicken with 2 mm to spare.",
+        "Weakness: Losing the needle in the couch cushions.",
+        "Ideal next chart: Bold color-block designs with zero fussy backstitch."
+      ],
+      color: "#a84a2a"
+    },
+    wip: {
+      badge: "Stitcher Type 03",
+      title: "The Midnight WIP Collector",
+      sub: "Collecting floss, fabric, and patterns is a separate hobby from finishing them, and you embrace both.",
+      traits: [
+        "Signature move: Starting a cozy new project before framing the last three.",
+        "Weakness: Leaving the craft store with seven extra skeins.",
+        "Ideal next chart: Small 80x80 weekend wins you can finish in two evenings."
+      ],
+      color: "#6b4c7a"
+    },
+    arch: {
+      badge: "Stitcher Type 04",
+      title: "The Pixel & Palette Planner",
+      sub: "You care about clean color transitions, realistic thread math, and charts that actually stitch well.",
+      traits: [
+        "Signature move: Taming confetti before touching needle to Aida.",
+        "Weakness: Tweaking palette colors for an hour before stitching.",
+        "Ideal next chart: Custom photo-to-DMC charts where you control the cleanup."
+      ],
+      color: "#2b4f6c"
+    }
+  };
+
+  var idx = 0;
+  var scores = { perf: 0, gamble: 0, wip: 0, arch: 0 };
+  var qCard = document.getElementById("qCard");
+  var qStep = document.getElementById("qStep");
+  var qBar = document.getElementById("qBar");
+  var quizApp = document.getElementById("quizApp");
+  var resultApp = document.getElementById("resultApp");
+
+  function renderQ() {
+    var item = QUESTIONS[idx];
+    qStep.textContent = "Question " + (idx + 1) + " of " + QUESTIONS.length;
+    qBar.style.width = Math.round(((idx) / QUESTIONS.length) * 100) + "%";
+    var html = "<h2>" + item.q + "</h2><div class=\"opt-list\">";
+    for (var i = 0; i < item.opts.length; i++) {
+      html += '<button class="opt-btn" type="button" data-k="' + item.opts[i].k + '">' + item.opts[i].t + "</button>";
+    }
+    html += "</div>";
+    qCard.innerHTML = html;
+    var btns = qCard.querySelectorAll(".opt-btn");
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].addEventListener("click", function () {
+        scores[this.getAttribute("data-k")] += 1;
+        idx += 1;
+        if (idx < QUESTIONS.length) renderQ();
+        else showResult();
+      });
+    }
+  }
+
+  function topKey() {
+    var best = "perf", max = -1;
+    var keys = ["perf", "gamble", "wip", "arch"];
+    for (var i = 0; i < keys.length; i++) {
+      if (scores[keys[i]] > max) { max = scores[keys[i]]; best = keys[i]; }
+    }
+    return best;
+  }
+
+  function drawShareCard(res) {
+    var cv = document.createElement("canvas");
+    cv.width = 960;
+    cv.height = 540;
+    var x = cv.getContext("2d");
+    x.fillStyle = "#f7f3ea";
+    x.fillRect(0, 0, 960, 540);
+    x.strokeStyle = "#d8d1c2";
+    x.lineWidth = 4;
+    x.strokeRect(24, 24, 912, 492);
+    x.fillStyle = res.color;
+    x.fillRect(24, 24, 912, 16);
+
+    x.fillStyle = res.color;
+    x.font = "700 20px sans-serif";
+    x.fillText(res.badge.toUpperCase() + "  ·  CROSS-STITCHER QUIZ", 64, 96);
+
+    x.fillStyle = "#221d16";
+    x.font = "700 44px sans-serif";
+    x.fillText(res.title, 64, 158);
+
+    x.fillStyle = "#5a5247";
+    x.font = "400 24px sans-serif";
+    wrap(x, res.sub, 64, 212, 820, 34);
+
+    x.fillStyle = "#ffffff";
+    x.fillRect(64, 298, 832, 146);
+    x.strokeStyle = "#e2dacb";
+    x.lineWidth = 2;
+    x.strokeRect(64, 298, 832, 146);
+
+    x.fillStyle = "#2b251d";
+    x.font = "400 20px sans-serif";
+    for (var i = 0; i < res.traits.length; i++) {
+      x.fillText("•  " + res.traits[i], 88, 338 + i * 38);
+    }
+
+    x.fillStyle = "#6d6458";
+    x.font = "600 18px sans-serif";
+    x.fillText("CraftShelf Pattern Studio  ·  0227kkot-dev.github.io/craftshelf-studio/pattern/quiz.html", 64, 486);
+    return cv;
+  }
+
+  function wrap(ctx, text, x, y, maxW, lh) {
+    var words = text.split(" "), line = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = line + words[i] + " ";
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        ctx.fillText(line.trim(), x, y);
+        line = words[i] + " ";
+        y += lh;
+      } else line = test;
+    }
+    ctx.fillText(line.trim(), x, y);
+  }
+
+  function showResult() {
+    var key = topKey();
+    var res = RESULTS[key];
+    quizApp.hidden = true;
+    resultApp.hidden = false;
+
+    var traitsHtml = "";
+    for (var i = 0; i < res.traits.length; i++) {
+      traitsHtml += "<div>• " + res.traits[i] + "</div>";
+    }
+
+    resultApp.innerHTML =
+      '<div class="res-card">' +
+        '<span class="res-badge">' + res.badge + '</span>' +
+        '<h2 class="res-title">' + res.title + '</h2>' +
+        '<p class="res-sub">' + res.sub + '</p>' +
+        '<div class="res-traits">' + traitsHtml + '</div>' +
+        '<div class="res-canvas-wrap" id="cvWrap"></div>' +
+        '<div class="res-actions">' +
+          '<button class="btn btn-primary" type="button" id="btnDownloadCard">Save result card (PNG)</button>' +
+          '<button class="btn btn-outline" type="button" id="btnCopyShare">Copy text to share</button>' +
+          '<button class="btn btn-outline" type="button" id="btnRetake">Retake quiz</button>' +
+          '<span class="copied-toast" id="copyToast" hidden>Copied!</span>' +
+        '</div>' +
+        '<div class="cta-box">' +
+          '<div><b>Want to turn your own photo into a stitch chart?</b><p>Free 80 x 80 DMC converter in your browser. No upload, no account.</p></div>' +
+          '<a class="btn btn-primary" href="./app.html?utm_source=quiz">Open Pattern Studio free</a>' +
+        '</div>' +
+      '</div>';
+
+    var cv = drawShareCard(res);
+    document.getElementById("cvWrap").appendChild(cv);
+
+    document.getElementById("btnDownloadCard").addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.download = "cross-stitcher-type-" + key + ".png";
+      a.href = cv.toDataURL("image/png");
+      a.click();
+    });
+
+    document.getElementById("btnCopyShare").addEventListener("click", function () {
+      var txt = 'I got "' + res.title + '" on the 9-question Cross-Stitcher Quiz! ' +
+        res.sub + " Try it: https://0227kkot-dev.github.io/craftshelf-studio/pattern/quiz.html";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt);
+      }
+      var toast = document.getElementById("copyToast");
+      toast.hidden = false;
+      setTimeout(function () { toast.hidden = true; }, 2200);
+    });
+
+    document.getElementById("btnRetake").addEventListener("click", function () {
+      idx = 0;
+      scores = { perf: 0, gamble: 0, wip: 0, arch: 0 };
+      resultApp.hidden = true;
+      quizApp.hidden = false;
+      renderQ();
+    });
+  }
+
+  renderQ();
+})();
+</script>
+<script data-goatcounter="https://craftshelf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
