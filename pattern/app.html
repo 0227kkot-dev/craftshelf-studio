@@ -2150,7 +2150,7 @@ async function buildPatternPdf(pat, opts) {
   pageNo++;
   var cover = '';
   cover += pdfRect(0, 0, PAGE_W, 120, '#a94f30', null);
-  cover += pdfText('STITCH STUDIO', 40, 44, 11, true, '#f7e6dd');
+  cover += pdfText('PATTERN STUDIO', 40, 44, 11, true, '#f7e6dd');
   cover += pdfText('Cross-Stitch Pattern', 40, 78, 26, true, '#fffaf5');
   cover += pdfText(title.substr(0, 58), 40, 146, 15, true, '#2a241d');
   cover += pdfText('Chart ' + pat.w + ' x ' + pat.h + ' stitches  ·  ' + pat.palette.length + ' DMC colors  ·  ' +
