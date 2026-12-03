@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>Stitch Studio — Cross-Stitch Pattern Studio</title>
+<title>Pattern Studio — Cross-Stitch Pattern Studio</title>
 <meta name="description" content="Non-AI, pixel-accurate cross-stitch pattern converter for your own artwork. Real DMC thread matching, confetti cleanup, print-ready PDF. Runs entirely in your browser.">
 <style>
 /* ---------------------------------------------------------------
@@ -355,7 +355,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
     <div class="brand">
       <span class="logo" aria-hidden="true">✚</span>
       <div>
-        <h1>Stitch Studio</h1>
+        <h1>Pattern Studio</h1>
         <p>Non-AI, pixel-accurate pattern converter for your own artwork</p>
       </div>
     </div>
@@ -629,7 +629,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
 <!-- PRO modal -->
 <div class="modal" id="modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h3 id="modalTitle">Unlock Stitch Studio PRO</h3>
+    <h3 id="modalTitle">Unlock Pattern Studio PRO</h3>
     <p class="price">One-time payment on Gumroad · <b>$19</b> <span style="text-decoration:line-through;color:var(--ink3)">$29</span> launch price</p>
     <ul>
       <li>Charts up to <b>200 × 200</b> stitches and <b>48</b> DMC colors</li>
@@ -1813,7 +1813,7 @@ function renderKitCard(pat, title, ct) {
 
   x.fillStyle = '#2a241d';
   x.font = '700 74px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
-  x.fillText('Stitch Studio', 110, 170);
+  x.fillText('Pattern Studio', 110, 170);
   x.font = '400 32px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
   x.fillStyle = '#6d6355';
   x.fillText('Digital Pattern Preview · ' + (title || 'Cross-stitch chart'), 110, 226);
@@ -2116,7 +2116,7 @@ async function assemblePdf(pages) {
 /* ---------- page composition ---------- */
 function pdfFooter(pageNo, pageCount, title) {
   var s = pdfLine(40, PAGE_H - 34, PAGE_W - 40, PAGE_H - 34, '#d8d2c4', 0.5);
-  s += pdfText('Stitch Studio · ' + pdfAscii(title, 'Cross-stitch pattern'), 40, PAGE_H - 24, 7.5, false, '#8a8478');
+  s += pdfText('Pattern Studio · ' + pdfAscii(title, 'Cross-stitch pattern'), 40, PAGE_H - 24, 7.5, false, '#8a8478');
   s += pdfTextRight('page ' + pageNo + ' of ' + pageCount, PAGE_W - 40, PAGE_H - 24, 7.5, false, '#8a8478');
   return s;
 }
@@ -3196,7 +3196,7 @@ async function exportPng() {
     x.fillRect(0, cv.height - 34, cv.width, 34);
     x.fillStyle = '#3b342c';
     x.font = '600 15px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
-    x.fillText('Stitch Studio preview · unlock PRO for the print-ready chart', 12, cv.height - 12);
+    x.fillText('Pattern Studio preview · PRO for the print-ready chart', 12, cv.height - 12);
   }
   var blob = await canvasToBlob(cv);
   downloadBlob(blob, safeName(S.imgName) + (S.pro ? '-chart.png' : '-preview.png'));
@@ -3586,6 +3586,6 @@ document.addEventListener('DOMContentLoaded', wire);
 
 })();
 </script>
-<noscript><p style="padding:24px;font:16px sans-serif">Stitch Studio needs JavaScript. Everything runs locally in the browser — nothing is uploaded.</p></noscript>
+<noscript><p style="padding:24px;font:16px sans-serif">Pattern Studio needs JavaScript. Everything runs locally in the browser — nothing is uploaded.</p></noscript>
 </body>
 </html>

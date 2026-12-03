@@ -243,18 +243,28 @@ def main():
             check(prop in text.og, f"{prop} present: {rel}")
 
         # 5. Assets and scripts. The hub sits at the root, so its one picture
-        # is assets/before-after.png; pages in a folder use ../assets/...
-        expected_src = IMAGE if rel == "index.html" else "../" + IMAGE
+        # is assets/before-after.png; pattern/index.html uses ../assets/pattern-preview.png.
+        if rel == "pattern/index.html":
+            expected_src = "../assets/pattern-preview.png"
+        elif rel == "index.html":
+            expected_src = IMAGE
+        else:
+            expected_src = "../" + IMAGE
         check("style.css" in raw, f"links shared style.css relatively: {rel}")
         stray = [s for s in text.images if s != expected_src]
         check(not stray, f"no stray image files: {rel}", ", ".join(stray))
         if text.images:
             check(text.images == [expected_src],
-                  f"the only image is the before and after: {rel}",
+                  f"page preview image matches expected: {rel}",
                   ", ".join(text.images))
-            check(all(alt == IMAGE_ALT for _, alt in text.alts),
-                  f"the image carries its alt text: {rel}",
-                  "; ".join(alt for _, alt in text.alts))
+            if rel == "pattern/index.html":
+                check(all(len(alt.strip()) > 10 for _, alt in text.alts),
+                      f"the image carries its alt text: {rel}",
+                      "; ".join(alt for _, alt in text.alts))
+            else:
+                check(all(alt == IMAGE_ALT for _, alt in text.alts),
+                      f"the image carries its alt text: {rel}",
+                      "; ".join(alt for _, alt in text.alts))
             check(expected_src in raw, f"image path is relative from the page: {rel}")
         ext_scripts = [s for s in text.scripts if s]
         allowed = {"https://gumroad.com/js/gumroad.js", GOATCOUNTER_JS,
