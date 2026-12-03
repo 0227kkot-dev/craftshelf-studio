@@ -364,7 +364,7 @@ def main():
     check("[DEMO_VIDEO]" not in backup_raw, "store build video placeholder is gone")
     check("btn-pending" not in backup_raw and 'class="todo"' not in backup_raw,
           "no pending button or checkout note is left on the backup page")
-    check(backup.details == 6, "backup page has exactly 6 FAQ items", str(backup.details))
+    check(backup.details == 7, "backup page has exactly 7 FAQ items", str(backup.details))
 
     tools = Doc(); tools.feed(read("tools/index.html"))
     ttext = tools.text
