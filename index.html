@@ -244,6 +244,52 @@
   </div>
 </footer>
 
+<script>
+/* GoatCounter action events: one anonymous path under event/ per click.
+   No cookie, no session and nothing that identifies the visitor. */
+(function () {
+  var TITLES = {
+    'checker-open': 'Free checker open',
+    'go-backup': 'Packages page open',
+    'go-tools': 'Tools page open',
+    'go-pattern': 'Pattern Studio page open'
+  };
+  var MAP = {
+    './backup/': 'go-backup',
+    './tools/': 'go-tools',
+    './pattern/': 'go-pattern',
+    'https://0227kkot-dev.github.io/second-store-kit/checker.html': 'checker-open'
+  };
+  var pending = [];
+  function ready() { return window.goatcounter && typeof window.goatcounter.count === 'function'; }
+  function send(name) {
+    if (!name) return;
+    if (!ready()) { pending.push(name); setTimeout(flush, 250); return; }
+    try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); } catch (e) {}
+  }
+  function flush() {
+    while (pending.length && ready()) {
+      var name = pending.shift();
+      try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); }
+      catch (e) { pending.unshift(name); return; }
+    }
+  }
+  window.csTrack = send;
+  window.addEventListener('load', flush);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', flush);
+  setTimeout(flush, 1500);
+  setTimeout(flush, 4000);
+  var links = document.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    (function (a) {
+      var name = a.getAttribute('data-gc') || MAP[a.getAttribute('href')];
+      if (!name) return;
+      a.addEventListener('click', function () { send(name); });
+    })(links[i]);
+  }
+})();
+</script>
 <script data-goatcounter="https://craftshelf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -26,6 +26,9 @@ test/make_covers.py        redraws the four Gumroad cover and thumbnail images
 test/make_welcome_pdfs.py  redraws the two welcome PDFs in delivery/
 delivery/                  the welcome PDFs uploaded to Gumroad, not published on Pages
 test/browser_check.py Playwright checks at 1280 px and 390 px, plus screenshots
+test/event_check.py   Playwright check that clicks every tracked link and button
+                      and records what GoatCounter would send; the endpoint is
+                      intercepted, so nothing reaches the live account
 ```
 
 ## Deploy on GitHub Pages
@@ -102,6 +105,7 @@ cd projects/craftshelf-studio
 python3 test/audit.py           # static: size, wording, relative paths, required content
 export LD_LIBRARY_PATH=/workspace/.cache/chrome/sysroot/usr/lib/x86_64-linux-gnu
 python3 test/browser_check.py   # live pages at 1280 px and 390 px, console, layout
+python3 test/event_check.py     # every tracked link and button, captured offline
 ```
 
 `audit.py` fails on any internal `href` or `src` that starts with `/`, any em dash, any Korean text or won symbol, the banned hype words, a page over 100 KB, or a required element that has gone missing. It also keeps the six policy paragraphs word for word, and checks that `assets/before-after.png` is the only image, is 1000x640 or 1200x720, and stays under 100 KB. It lists the remaining `[...]` placeholders rather than failing on them, because they are deliberate.
@@ -109,6 +113,16 @@ python3 test/browser_check.py   # live pages at 1280 px and 390 px, console, lay
 To redraw the picture after a colour or copy change: `python3 test/make_before_after.py`.
 
 `browser_check.py` opens all five pages at desktop and mobile width, collects console errors and failed requests, checks for sideways scrolling and for text that runs outside its container, and writes screenshots to `test/out/`. The full-page desktop shots of the hub, backup and tools pages also land in `/workspace/downloads/` as `craftshelf-v2-hub.png`, `craftshelf-v2-backup.png` and `craftshelf-v2-tools.png`.
+
+## Action counts
+
+GoatCounter counts visits and, from 3 December 2026, a small set of actions. Each page has one inline helper that sends `{path: 'event/<name>', event: true}` through the same `craftshelf.goatcounter.com` account, and only when `window.goatcounter.count` exists, so a blocked or offline counter never interrupts a click. Clicks made before the counter script finishes are queued and flushed on load, on `pagehide` and on a short timer.
+
+The events are: `go-tools`, `go-backup`, `go-pattern`, `checker-open` on the hub; `gumroad-click-second-store-beta`, `gumroad-click-craftshelf-starter`, `gumroad-click-craftshelf-full` on the packages page; `tool-open-printpacker`, `tool-open-csvbridge`, `tool-open-qrslip`, `tool-open-sizecare`, `tool-open-batchphoto` and `gumroad-click-sellerkit-global` on the tools page; `pattern-open-app`, `pattern-quiz` and `gumroad-pattern-pro` on the Pattern Studio page; `quiz-start`, `quiz-complete` and `quiz-to-pattern` in the quiz; `pattern-generate`, `pattern-pdf`, `pattern-pro-click` and `gumroad-pattern-pro` in the trial app.
+
+No cookie and no identifier is added: an event is stored exactly like a page total, so the site still sets no cookies and stores no IP addresses. The privacy page says this in its own words. The checker itself runs on the separate `second-store-kit` site, so this repository can only count the clicks that leave for it (`checker-open`).
+
+The GoatCounter site stays private (`Only logged in users`), so the dashboard and the event names are not public.
 
 ## Round 2 redesign notes
 

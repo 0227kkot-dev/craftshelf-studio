@@ -40,7 +40,7 @@
         <h1>Five tools for listing day, all in your browser.</h1>
         <p class="lede">Nothing to install and no account to make. Drop in your art or your order file, take the files out. Your files stay on your device.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://0227kkot-dev.github.io/sellerkit-global/">Try the tools free</a>
+          <a class="btn btn-primary" href="https://0227kkot-dev.github.io/sellerkit-global/" data-gc="tool-open-printpacker">Try the tools free</a>
           <a class="btn btn-outline" href="#pass">See the pass, $19</a>
         </div>
         <ul class="trust-row">
@@ -76,7 +76,7 @@
             <p class="small mb-0"><b>Free to try:</b> every ratio previews on screen and the 2:3 file downloads without a key. The other four print files and the seven-file ZIP come with the pass.</p>
           </div>
 
-          <p class="mt-2"><a class="btn btn-outline" href="https://0227kkot-dev.github.io/sellerkit-global/">Open PrintPacker free</a></p>
+          <p class="mt-2"><a class="btn btn-outline" href="https://0227kkot-dev.github.io/sellerkit-global/" data-gc="tool-open-printpacker">Open PrintPacker free</a></p>
           <p class="tiny muted">The whole tool runs from one HTML file. Once the page has loaded it keeps working without a connection.</p>
 
           <div class="tool-notes">
@@ -102,28 +102,28 @@
           <h3>CSV Bridge</h3>
           <p>Turns an Etsy or eBay export into a Shopify product CSV. Column names, options and prices are mapped for you, and every row converts.</p>
           <p class="small muted">Free for everyone, with no row limit.</p>
-          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/">Try CSV Bridge free</a></p>
+          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/" data-gc="tool-open-csvbridge">Try CSV Bridge free</a></p>
         </article>
 
         <article class="mini-tool">
           <h3>QR Slip</h3>
           <p>A6 thank you card or 4x6 packing slip with a QR code that opens your shop, and room for a note that is not a review reward.</p>
           <p class="small muted">One card is free. A whole order file, printed four to an A4 sheet, comes with the pass.</p>
-          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/">Try QR Slip free</a></p>
+          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/" data-gc="tool-open-qrslip">Try QR Slip free</a></p>
         </article>
 
         <article class="mini-tool">
           <h3>Size &amp; Care Card</h3>
           <p>Inch to cm conversion, laundry care symbols and three layouts on a 1080 by 1080 card, for the garment or the finished stitch size.</p>
           <p class="small muted">Free for everyone, every layout, no limit.</p>
-          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/">Try Size &amp; Care free</a></p>
+          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/" data-gc="tool-open-sizecare">Try Size &amp; Care free</a></p>
         </article>
 
         <article class="mini-tool">
           <h3>BatchPhoto Sorter</h3>
           <p>Rotate photos, cover a price tag, group them by item and rename the set before you upload. Works on your own files, in the tab.</p>
           <p class="small muted">8 photos per batch free. 30 photos and a ZIP come with the pass.</p>
-          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/">Try BatchPhoto free</a></p>
+          <p class="small mb-0"><a href="https://0227kkot-dev.github.io/sellerkit-global/" data-gc="tool-open-batchphoto">Try BatchPhoto free</a></p>
         </article>
 
       </div>
@@ -202,6 +202,59 @@
 </footer>
 
 <script src="https://gumroad.com/js/gumroad.js"></script>
+<script>
+/* GoatCounter action events: one anonymous path under event/ per click.
+   No cookie, no session and nothing that identifies the visitor. */
+(function () {
+  var TITLES = {
+    'tool-open-printpacker': 'PrintPacker open',
+    'tool-open-csvbridge': 'CSV Bridge open',
+    'tool-open-qrslip': 'QR Slip open',
+    'tool-open-sizecare': 'Size and Care open',
+    'tool-open-batchphoto': 'BatchPhoto open',
+    'gumroad-click-sellerkit-global': 'Gumroad tools pass 19',
+    'checker-open': 'Free checker open',
+    'go-backup': 'Packages page open',
+    'go-pattern': 'Pattern Studio page open',
+    'go-home': 'Home page open'
+  };
+  var MAP = {
+    'https://kkotthreads.gumroad.com/l/sellerkit-global': 'gumroad-click-sellerkit-global',
+    'https://0227kkot-dev.github.io/second-store-kit/checker.html': 'checker-open',
+    '../backup/': 'go-backup',
+    '../pattern/': 'go-pattern',
+    '../index.html': 'go-home'
+  };
+  var pending = [];
+  function ready() { return window.goatcounter && typeof window.goatcounter.count === 'function'; }
+  function send(name) {
+    if (!name) return;
+    if (!ready()) { pending.push(name); setTimeout(flush, 250); return; }
+    try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); } catch (e) {}
+  }
+  function flush() {
+    while (pending.length && ready()) {
+      var name = pending.shift();
+      try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); }
+      catch (e) { pending.unshift(name); return; }
+    }
+  }
+  window.csTrack = send;
+  window.addEventListener('load', flush);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', flush);
+  setTimeout(flush, 1500);
+  setTimeout(flush, 4000);
+  var links = document.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    (function (a) {
+      var name = a.getAttribute('data-gc') || MAP[a.getAttribute('href')];
+      if (!name) return;
+      a.addEventListener('click', function () { send(name); });
+    })(links[i]);
+  }
+})();
+</script>
 <script data-goatcounter="https://craftshelf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

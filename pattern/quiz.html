@@ -103,6 +103,37 @@
 </footer>
 
 <script>
+/* GoatCounter action events for the quiz: start, finish and the click that
+   leaves for Pattern Studio. No cookie, nothing that identifies the visitor. */
+(function () {
+  var TITLES = {
+    'quiz-start': 'Quiz started',
+    'quiz-complete': 'Quiz finished',
+    'quiz-to-pattern': 'Quiz to Pattern Studio'
+  };
+  var pending = [];
+  function ready() { return window.goatcounter && typeof window.goatcounter.count === 'function'; }
+  function send(name) {
+    if (!name) return;
+    if (!ready()) { pending.push(name); setTimeout(flush, 250); return; }
+    try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); } catch (e) {}
+  }
+  function flush() {
+    while (pending.length && ready()) {
+      var name = pending.shift();
+      try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); }
+      catch (e) { pending.unshift(name); return; }
+    }
+  }
+  window.csTrack = send;
+  window.addEventListener('load', flush);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', flush);
+  setTimeout(flush, 1500);
+  setTimeout(flush, 4000);
+})();
+</script>
+<script>
 (function () {
   var QUESTIONS = [
     {
@@ -236,7 +267,12 @@
   };
 
   var idx = 0;
+  var trackedStart = false;
   var scores = { perf: 0, gamble: 0, wip: 0, arch: 0 };
+
+  function track(name) {
+    try { if (window.csTrack) window.csTrack(name); } catch (e) {}
+  }
   var qCard = document.getElementById("qCard");
   var qStep = document.getElementById("qStep");
   var qBar = document.getElementById("qBar");
@@ -256,6 +292,7 @@
     var btns = qCard.querySelectorAll(".opt-btn");
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener("click", function () {
+        if (!trackedStart) { trackedStart = true; track("quiz-start"); }
         scores[this.getAttribute("data-k")] += 1;
         idx += 1;
         if (idx < QUESTIONS.length) renderQ();
@@ -334,6 +371,7 @@
     var res = RESULTS[key];
     quizApp.hidden = true;
     resultApp.hidden = false;
+    track("quiz-complete");
 
     var traitsHtml = "";
     for (var i = 0; i < res.traits.length; i++) {
@@ -355,9 +393,12 @@
         '</div>' +
         '<div class="cta-box">' +
           '<div><b>Want to turn your own photo into a stitch chart?</b><p>Free 80 x 80 DMC converter in your browser. No upload, no account.</p></div>' +
-          '<a class="btn btn-primary" href="./app.html?utm_source=quiz">Open Pattern Studio free</a>' +
+          '<a class="btn btn-primary" id="ctaPattern" href="./app.html?utm_source=quiz">Open Pattern Studio free</a>' +
         '</div>' +
       '</div>';
+
+    var cta = document.getElementById("ctaPattern");
+    if (cta) cta.addEventListener("click", function () { track("quiz-to-pattern"); });
 
     var cv = drawShareCard(res);
     document.getElementById("cvWrap").appendChild(cv);

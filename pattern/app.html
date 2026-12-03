@@ -2414,6 +2414,13 @@ var LS_PRO = 'stitchstudio.pro.v1';
 var NOTE_ASSUMPTION = ' Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.';
 var LS_AUTO = 'stitchstudio.autosave.v1';
 
+/* Anonymous action counts through the same GoatCounter account. Nothing about
+   the photo or the chart is sent: only the event path and its title. */
+function track(name) {
+  try { if (window.csTrack) window.csTrack(name); } catch (e) {}
+}
+var manualGenerate = false;
+
 var $ = function (sel) { return document.querySelector(sel); };
 var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
@@ -2765,6 +2772,7 @@ async function generate() {
     updateStatus();
     updateZoomLabel();
     saveAutosave();
+    if (manualGenerate) { manualGenerate = false; track('pattern-generate'); }
     var dt = Math.round(performance.now() - t0);
     toast(gw + '×' + gh + ' · ' + res.palette.length + ' colors · ' + dt + ' ms');
   } catch (err) {
@@ -3208,6 +3216,7 @@ async function exportPdf() {
   if (!S.pattern) { toast('Generate a pattern first.'); return; }
   if (S.busy) return;
   S.busy = true;
+  track('pattern-pdf');
   showProgress('Composing print PDF…');
   setProgress(0.1);
   try {
@@ -3319,6 +3328,7 @@ function tryUnlock(code) {
 }
 
 function openModal() {
+  track('pattern-pro-click');
   $('#modal').hidden = false;
   $('#buyLink').href = GUMROAD_URL;
   setTimeout(function () { $('#codeInput').focus(); }, 30);
@@ -3457,7 +3467,7 @@ function wire() {
     updateFabricLabel();
     saveAutosave();
   });
-  $('#btnGenerate').addEventListener('click', generate);
+  $('#btnGenerate').addEventListener('click', function () { manualGenerate = true; generate(); });
 
   $$('.tabs button').forEach(function (b) {
     b.addEventListener('click', function () { setView(b.dataset.view); });
@@ -3503,6 +3513,7 @@ function wire() {
   $('#btnUnlockTop').addEventListener('click', function () {
     if (!S.pro) openModal();
   });
+  $('#buyLink').addEventListener('click', function () { track('gumroad-pattern-pro'); });
   $('#btnCloseModal').addEventListener('click', closeModal);
   $('#modal').addEventListener('click', function (e) { if (e.target === $('#modal')) closeModal(); });
   $('#btnRedeem').addEventListener('click', function () {
@@ -3590,5 +3601,39 @@ document.addEventListener('DOMContentLoaded', wire);
 })();
 </script>
 <noscript><p style="padding:24px;font:16px sans-serif">Pattern Studio needs JavaScript. Everything runs locally in the browser — nothing is uploaded.</p></noscript>
+<script>
+/* GoatCounter action events for the app: generate, print PDF, the PRO modal
+   and the Gumroad button. The photo, the chart and the access code never leave
+   the tab; only the event path and its title are sent. */
+(function () {
+  var TITLES = {
+    'pattern-generate': 'Pattern generated',
+    'pattern-pdf': 'Print PDF exported',
+    'pattern-pro-click': 'PRO modal opened',
+    'gumroad-pattern-pro': 'Gumroad Pattern Studio 19'
+  };
+  var pending = [];
+  function ready() { return window.goatcounter && typeof window.goatcounter.count === 'function'; }
+  function send(name) {
+    if (!name) return;
+    if (!ready()) { pending.push(name); setTimeout(flush, 250); return; }
+    try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); } catch (e) {}
+  }
+  function flush() {
+    while (pending.length && ready()) {
+      var name = pending.shift();
+      try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); }
+      catch (e) { pending.unshift(name); return; }
+    }
+  }
+  window.csTrack = send;
+  window.addEventListener('load', flush);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', flush);
+  setTimeout(flush, 1500);
+  setTimeout(flush, 4000);
+})();
+</script>
+<script data-goatcounter="https://craftshelf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

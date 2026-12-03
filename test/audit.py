@@ -493,6 +493,56 @@ def main():
     check("compare" in read("index.html") and "compare" in backup_raw,
           "hub and backup page carry the time comparison table")
 
+    # 9e. GoatCounter action events. Each page names the actions it reports and
+    # the helper only sends a path under event/, so a click stays anonymous.
+    print()
+    EVENT_PAGES = {
+        "index.html": ["go-backup", "go-tools", "go-pattern", "checker-open"],
+        "backup/index.html": ["gumroad-click-second-store-beta",
+                              "gumroad-click-craftshelf-starter",
+                              "gumroad-click-craftshelf-full", "checker-open"],
+        "tools/index.html": ["tool-open-printpacker", "tool-open-csvbridge",
+                             "tool-open-qrslip", "tool-open-sizecare",
+                             "tool-open-batchphoto", "gumroad-click-sellerkit-global"],
+        "pattern/index.html": ["gumroad-pattern-pro", "pattern-open-app", "pattern-quiz"],
+        "pattern/quiz.html": ["quiz-start", "quiz-complete", "quiz-to-pattern"],
+        "pattern/app.html": ["pattern-generate", "pattern-pdf",
+                             "pattern-pro-click", "gumroad-pattern-pro"],
+    }
+    for rel, events in EVENT_PAGES.items():
+        raw = read(rel)
+        check(raw.count("window.csTrack = send") == 1,
+              f"one action tracker per page: {rel}")
+        check("'event/' + name" in raw,
+              f"actions are reported under event/: {rel}")
+        missing = [e for e in events if e not in raw]
+        check(not missing, f"page reports its actions: {rel}", ", ".join(missing))
+    quiz_raw = read("pattern/quiz.html")
+    check("trackedStart = false" in quiz_raw and
+          quiz_raw.count('track("quiz-start")') == 1,
+          "quiz counts its start once, on the first answer")
+    check('track("quiz-complete")' in quiz_raw,
+          "quiz counts a finished result")
+    check('track("quiz-to-pattern")' in quiz_raw,
+          "quiz counts the click that leaves for Pattern Studio")
+    app_events = read(APP)
+    check(app_events.count(GOATCOUNTER_JS) == 1,
+          "the trial app loads the visit counter once")
+    check(app_events.count(f'data-goatcounter="{GOATCOUNTER_COUNT}"') == 1,
+          "the trial app reports to the same account")
+    tools_raw = read("tools/index.html")
+    check(tools_raw.count('data-gc="tool-open-') == 6,
+          "each of the six tool links names the tool it opens",
+          str(tools_raw.count('data-gc="tool-open-')))
+    app_hook = "$('#btnGenerate').addEventListener('click', function () { manualGenerate = true; generate(); });"
+    check(app_hook in app_events,
+          "the generate count follows the button, not every slider move")
+    check("if (manualGenerate) { manualGenerate = false; track('pattern-generate'); }" in app_events,
+          "generate counts only a finished manual run")
+    priv_raw = read("privacy.html")
+    check("one anonymous action each" in priv_raw,
+          "privacy note covers the anonymous action counts")
+
     # 10. Placeholders
     print()
     retired = RETIRED_PLACEHOLDERS & set(all_placeholders)

@@ -365,6 +365,58 @@
 </footer>
 
 <script src="https://gumroad.com/js/gumroad.js"></script>
+<script>
+/* GoatCounter action events: one anonymous path under event/ per click.
+   No cookie, no session and nothing that identifies the visitor. */
+(function () {
+  var TITLES = {
+    'gumroad-click-second-store-beta': 'Gumroad Beta 99',
+    'gumroad-click-craftshelf-starter': 'Gumroad Starter 149',
+    'gumroad-click-craftshelf-full': 'Gumroad Full 349',
+    'checker-open': 'Free checker open',
+    'go-pattern': 'Pattern Studio page open',
+    'go-tools': 'Tools page open',
+    'go-home': 'Home page open'
+  };
+  var MAP = {
+    'https://kkotthreads.gumroad.com/l/second-store-beta': 'gumroad-click-second-store-beta',
+    'https://kkotthreads.gumroad.com/l/craftshelf-starter': 'gumroad-click-craftshelf-starter',
+    'https://kkotthreads.gumroad.com/l/craftshelf-full': 'gumroad-click-craftshelf-full',
+    'https://0227kkot-dev.github.io/second-store-kit/checker.html': 'checker-open',
+    '../pattern/': 'go-pattern',
+    '../tools/': 'go-tools',
+    '../index.html': 'go-home'
+  };
+  var pending = [];
+  function ready() { return window.goatcounter && typeof window.goatcounter.count === 'function'; }
+  function send(name) {
+    if (!name) return;
+    if (!ready()) { pending.push(name); setTimeout(flush, 250); return; }
+    try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); } catch (e) {}
+  }
+  function flush() {
+    while (pending.length && ready()) {
+      var name = pending.shift();
+      try { window.goatcounter.count({ path: 'event/' + name, title: TITLES[name] || name, event: true }); }
+      catch (e) { pending.unshift(name); return; }
+    }
+  }
+  window.csTrack = send;
+  window.addEventListener('load', flush);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', flush);
+  setTimeout(flush, 1500);
+  setTimeout(flush, 4000);
+  var links = document.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    (function (a) {
+      var name = a.getAttribute('data-gc') || MAP[a.getAttribute('href')];
+      if (!name) return;
+      a.addEventListener('click', function () { send(name); });
+    })(links[i]);
+  }
+})();
+</script>
 <script data-goatcounter="https://craftshelf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
