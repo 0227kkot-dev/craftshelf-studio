@@ -3356,9 +3356,12 @@ function setColorsFromUI(v) {
 function updateFabricLabel() {
   var fi = fabricInfo(S.gw, S.gh, S.fabric);
   $('#fabricSize').textContent = round2(fi.stitchedW) + ' × ' + round2(fi.stitchedH) + ' in';
+  var hrs = Math.max(1, Math.round((S.gw * S.gh) / 120));
+  var d1 = hrs, d2 = Math.max(1, Math.ceil(hrs / 2)), d3 = Math.max(1, Math.ceil(hrs / 3));
   var hint = $('#fabricHint');
   if (hint) hint.textContent = round2(fi.stitchedW) + ' × ' + round2(fi.stitchedH) + ' in stitched · cut ' +
-    round2(fi.width) + ' × ' + round2(fi.height) + ' in (+2 in border each side)';
+    round2(fi.width) + ' × ' + round2(fi.height) + ' in (+2 in border) · ~' + hrs + 'h total (' +
+    '1h/day: ' + d1 + 'd · 2h: ' + d2 + 'd · 3h: ' + d3 + 'd at 120/hr)';
   var t = document.querySelector('#fabric option[value="' + S.fabric + '"]');
   if (t) t.selected = true;
 }
