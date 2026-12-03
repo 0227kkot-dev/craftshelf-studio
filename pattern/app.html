@@ -518,7 +518,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
             <button class="btn locked pro-target" id="btnPdf" type="button">Print PDF <span class="lock">🔒</span></button>
             <button class="btn locked pro-target" id="btnKit" type="button">Listing kit <span class="lock">🔒</span></button>
           </div>
-          <p class="sub" id="exportNote">PRO ($19, one time) adds the print-ready PDF chart and the listing image kit. Skein counts assume 2 strands from an 8 m 6-strand skein (24 m working thread) + 20% waste. Large PDFs work best on a computer.</p>
+          <p class="sub" id="exportNote">PRO ($19, one time) adds the print-ready PDF chart and the listing image kit. Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.</p>
         </div>
       </section>
 
@@ -1484,7 +1484,7 @@ async function buildPattern(rgba, gw, gh, K, confetti, seed) {
 /* thread statistics for the shopping list */
 function threadStats(palette, ct, strands) {
   var cellCm = 2.54 / ct;
-  var perStitchCm = (2 * Math.SQRT2 * cellCm) + (1.5 * cellCm); /* 2 front legs + back/travel */
+  var perStitchCm = (2 * Math.SQRT2 * cellCm) + (2.0 * cellCm); /* 2 front legs + 2 back strokes */
   var skip = strands || 2;
   var skeinWorkingCm = 800 * (6 / skip); /* 8 m 6-strand skein split into `skip` strands = 2400 cm for 2 strands */
   return palette.map(function (p) {
@@ -2232,7 +2232,7 @@ async function buildPatternPdf(pat, opts) {
       ops += pdfRect(40, ny, PAGE_W - 80, 96, '#f7f4ec', '#e4ded2', 0.6);
       ops += pdfText('How the estimates are calculated', 50, ny + 16, 8, true, '#4d453a');
       ops += pdfText('· ' + strands + ' strands on ' + ct + ' count Aida: ' + N(round2(2 * Math.SQRT2 * 2.54 / ct)) +
-        ' cm per X plus travel, ' + N(round2(1.5 * 2.54 / ct)) + ' cm for the jump between stitches.', 50, ny + 30, 7.5, false, '#5f584c');
+        ' cm per front X plus ' + N(round2(2.0 * 2.54 / ct)) + ' cm for the back of each stitch.', 50, ny + 30, 7.5, false, '#5f584c');
       ops += pdfText('· 20% waste allowance added. One 8 m 6-strand skein split into ' + strands + ' strands gives ' +
         N(800 * (6 / strands)) + ' cm of working thread; buy the SKEINS column.', 50, ny + 42, 7.5, false, '#5f584c');
       ops += pdfText('· Total stitches: ' + totalStitches.toLocaleString('en-US') + '  ·  Fabric to cut: ' +
@@ -2411,7 +2411,7 @@ var FREE_MAX_GRID = 80, FREE_MAX_COLORS = 16, PRO_MAX_GRID = 200, PRO_MAX_COLORS
 var UNLOCK_CODE = 'STITCH-PRO-26';
 var GUMROAD_URL = 'https://kkotthreads.gumroad.com/l/cross-stitch-studio';   /* live product page */
 var LS_PRO = 'stitchstudio.pro.v1';
-var NOTE_ASSUMPTION = ' Skein counts assume 2 strands from an 8 m 6-strand skein (24 m working thread) + 20% waste. Large PDFs work best on a computer.';
+var NOTE_ASSUMPTION = ' Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.';
 var LS_AUTO = 'stitchstudio.autosave.v1';
 
 var $ = function (sel) { return document.querySelector(sel); };

@@ -67,7 +67,7 @@ TOOL_REFUND = (
     "short description."
 )
 KEY_LOST = (
-    "Your license key is in your Gumroad receipt. If you can't find it, email us "
+    "Your access code is in your Gumroad receipt. If you can't find it, email us "
     "from your purchase address and we'll send it again."
 )
 RETENTION = (
