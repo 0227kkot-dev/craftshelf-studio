@@ -33,10 +33,11 @@ PAGES = [
     ("hub", "index.html"),
     ("backup", "backup/index.html"),
     ("tools", "tools/index.html"),
+    ("pattern", "pattern/index.html"),
     ("privacy", "privacy.html"),
     ("terms", "terms.html"),
 ]
-SHOT_PAGES = {"hub", "backup", "tools"}
+SHOT_PAGES = {"hub", "backup", "tools", "pattern"}
 VIEWPORTS = [("desktop", 1280, 900), ("mobile", 390, 844)]
 
 # Smallest of the five file names printed in assets/before-after.png is set at
@@ -272,7 +273,7 @@ def run():
                               f"image {shown:.0f}px wide, names {eff:.1f}px")
 
                     # Buy buttons point at the live Gumroad pages.
-                    if name in ("backup", "tools"):
+                    if name in ("backup", "tools", "pattern"):
                         gum = page.eval_on_selector_all(
                             "a.gumroad-button", "els => els.map(e => e.getAttribute('href'))")
                         check(len(gum) >= 1, f"Gumroad overlay button present: {label}")
@@ -307,6 +308,32 @@ def run():
                                         full_page=True)
 
                 ctx.close()
+
+            # The free trial app: one self-contained file opened from /pattern/.
+            for vp_name, width, height in VIEWPORTS:
+                actx = browser.new_context(viewport={"width": width, "height": height},
+                                          device_scale_factor=1)
+                apage = actx.new_page()
+                aerr = []
+                apage.on("pageerror", lambda exc, store=aerr: store.append(str(exc)))
+                apage.goto(base + "pattern/app.html", wait_until="load", timeout=30000)
+                apage.wait_for_timeout(1200)
+                label = f"pattern app @ {width}px"
+                check("Stitch Studio" in apage.title(), f"app title set: {label}", apage.title())
+                check(not aerr, f"app has no JavaScript exceptions: {label}",
+                      " | ".join(aerr)[:300])
+                limit = apage.locator("#limitNote").inner_text()
+                check("80" in limit and "16" in limit,
+                      f"app states its free limit in the panel: {label}", limit)
+                check(apage.locator("#fileInput").count() == 1,
+                      f"app has the photo input: {label}")
+                check(apage.locator("#btnPng").count() == 1,
+                      f"app has the PNG export: {label}")
+                sw = apage.evaluate("() => document.documentElement.scrollWidth")
+                check(sw <= width + 1, f"app has no sideways scroll: {label}",
+                      f"scrollWidth {sw} vs viewport {width}")
+                apage.screenshot(path=os.path.join(OUT, f"{vp_name}-pattern-app.png"))
+                actx.close()
 
             # What a phone actually shows: the picture at 390 px wide, drawn at
             # 2x so the file names can be judged without zooming.

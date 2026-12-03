@@ -14,8 +14,14 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["index.html", "backup/index.html", "tools/index.html", "privacy.html", "terms.html"]
-REQUIRED = PAGES + ["style.css", "README.md"]
+PAGES = ["index.html", "backup/index.html", "tools/index.html", "pattern/index.html",
+         "privacy.html", "terms.html"]
+# The free trial is one self-contained HTML file with the palette and the
+# drawing code inside it, so it is held to its own size cap instead of the
+# 100 KB page cap.
+APP = "pattern/app.html"
+APP_MAX_BYTES = 250 * 1024
+REQUIRED = PAGES + [APP, "style.css", "README.md"]
 MAX_BYTES = 100 * 1024
 
 HYPE = [
@@ -40,6 +46,11 @@ RETIRED_PLACEHOLDERS = {"STARTER_URL", "FULL_URL", "DEMO_VIDEO", "PLACEHOLDER",
                         "REFUND_POLICY", "BEFORE_AFTER"}
 STARTER_GUMROAD = "https://kkotthreads.gumroad.com/l/craftshelf-starter"
 FULL_GUMROAD = "https://kkotthreads.gumroad.com/l/craftshelf-full"
+
+# Private, cookie-free visit counts (GoatCounter). Every public page loads the
+# counter once and reports to this account only.
+GOATCOUNTER_COUNT = "https://craftshelf.goatcounter.com/count"
+GOATCOUNTER_JS = "//gc.zgo.at/count.js"
 
 # The six policy paragraphs the owner wrote, word for word. A rewrite here is a
 # change of terms, so the audit keeps the exact wording under lock.
@@ -193,6 +204,9 @@ def main():
         total += size
         check(size < MAX_BYTES, f"under 100 KB: {rel}", f"{size/1024:.1f} KB")
     print(f"       site total: {total/1024:.1f} KB")
+    app_size = os.path.getsize(os.path.join(ROOT, APP))
+    check(app_size < APP_MAX_BYTES, f"free trial app under 250 KB: {APP}",
+          f"{app_size/1024:.1f} KB")
 
     # 3. Wording, characters, banned strings
     print()
@@ -243,9 +257,16 @@ def main():
                   "; ".join(alt for _, alt in text.alts))
             check(expected_src in raw, f"image path is relative from the page: {rel}")
         ext_scripts = [s for s in text.scripts if s]
-        allowed = {"https://gumroad.com/js/gumroad.js"}
-        check(all(s in allowed for s in ext_scripts),
-              f"only the Gumroad script is external: {rel}", ", ".join(ext_scripts))
+        allowed = {"https://gumroad.com/js/gumroad.js", GOATCOUNTER_JS,
+                   "https:" + GOATCOUNTER_JS}
+        unknown = [s for s in ext_scripts if s not in allowed]
+        check(not unknown,
+              f"only the Gumroad and GoatCounter scripts are external: {rel}",
+              ", ".join(unknown))
+        check(ext_scripts.count(GOATCOUNTER_JS) == 1,
+              f"the visit counter loads once: {rel}")
+        check(raw.count(f'data-goatcounter="{GOATCOUNTER_COUNT}"') == 1,
+              f"the visit counter reports to the account: {rel}")
         check(len(text.ids) == len(set(text.ids)), f"no duplicate ids: {rel}")
 
         # 6. Links
@@ -346,6 +367,51 @@ def main():
           f"{tools.links.count(trial)} links")
     check("https://kkotthreads.gumroad.com/l/sellerkit-global" in tools.links,
           "pass button uses the live Gumroad URL")
+
+    # 9b2. Pattern Studio: the second product page and the free trial app it
+    # opens. The facts here are the ones the app actually implements (the free
+    # limit, the 2400 px PRO PNG, the 489-color DMC list) so they cannot drift
+    # into a claim the app does not keep.
+    print()
+    PATTERN_GUMROAD = "https://kkotthreads.gumroad.com/l/cross-stitch-studio"
+    pattern = Doc(); pattern.feed(read("pattern/index.html"))
+    ptext = pattern.text
+    check("./app.html" in pattern.links, "pattern page opens the free trial app")
+    check(PATTERN_GUMROAD in pattern.links, "pattern page buys on the live Gumroad URL")
+    for needle in ["$19", "one time", "no subscription", "no upload",
+                   "80 x 80", "16 colors", "Confetti", "cell editing",
+                   "Watermarked", "200 x 200", "48 colors", "489", "CIELAB",
+                   "2400 px", "print-ready PDF", "2000 px", "Pattern Keeper",
+                   "not guaranteed", "local storage", "14 days"]:
+        check(needle.lower() in ptext.lower(), f"pattern page mentions: {needle}")
+    check("digital rendering" in ptext.lower(),
+          "pattern page: previews are renderings, not stitched photos")
+    check("Not affiliated with DMC" in ptext, "pattern page: DMC disclaimer")
+    check("Pattern Studio" in pattern.text and BRAND in pattern.text,
+          "pattern page carries the brand and the page name")
+
+    app_raw = read(APP)
+    check("Free plan: up to 80 × 80 stitches and 16 DMC colors." in app_raw,
+          "the free trial states its own limit")
+    check("var maxPx = S.pro ? 2400 : 1600" in app_raw,
+          "the PRO PNG really exports at 2400 px")
+    check("DMC Six-Strand Embroidery Floss palette: 489 colours" in app_raw,
+          "the palette really holds 489 DMC threads")
+    check(PATTERN_GUMROAD in app_raw, "the trial app buys on the live Gumroad URL")
+    check('href="../index.html"' in app_raw, "the trial app links back to the hub")
+
+    for rel, href in (("index.html", "./pattern/"),
+                      ("backup/index.html", "../pattern/"),
+                      ("tools/index.html", "../pattern/"),
+                      ("pattern/index.html", "./"),
+                      ("privacy.html", "./pattern/"),
+                      ("terms.html", "./pattern/")):
+        doc = Doc(); doc.feed(read(rel))
+        check(href in doc.links, f"top navigation links Pattern Studio: {rel}")
+    hub3 = Doc(); hub3.feed(read("index.html"))
+    check("./pattern/" in hub3.links and "$19" in hub3.text,
+          "hub carries the Pattern Studio card with its price")
+    check("/pattern/" in read("sitemap.xml"), "sitemap lists /pattern/")
 
     # 9c. The two honest notes under PrintPacker, and the file names drawn
     # into the before and after picture (SK.slugify fallback 'artwork', then

@@ -1133,6 +1133,6 @@ details .answer p:last-child { margin-bottom: 0; }
   .hero-actions .btn { width: 100%; }
   th, td { padding: 11px 12px; }
   table { min-width: 0; font-size: 0.86rem; }
-  .compare { min-width: 0; font-size: 0.86rem; }
+  .compare { min-width: 560px; font-size: 0.86rem; }
   .legal { max-width: none; }
 }
