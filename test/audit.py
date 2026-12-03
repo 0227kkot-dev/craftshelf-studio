@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""Static audit for the CraftShelf Studio site.
+
+Run from projects/craftshelf-studio:
+    python3 test/audit.py
+Exit code 0 means every check passed. Placeholders are listed, not failed.
+"""
+
+import html
+import os
+import re
+import sys
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGES = ["index.html", "backup/index.html", "tools/index.html", "privacy.html", "terms.html"]
+REQUIRED = PAGES + ["style.css", "README.md"]
+MAX_BYTES = 100 * 1024
+
+HYPE = [
+    "revolutionary", "seamless", "game-changing", "game changing", "supercharge",
+    "unlock", "unleash", "cutting-edge", "effortless", "world-class", "best-in-class",
+    "ultimate", "skyrocket", "dominate your", "10x", "guaranteed sales",
+    "guaranteed traffic", "transform your", "next-level", "must-have", "insanely",
+]
+FORBIDDEN_STRINGS = ["—", "&mdash;", "&ndash;", "₩", "원"]
+HANGUL = re.compile(r"[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]")
+PHONE = re.compile(r"\b0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b")
+BRAND = "CraftShelf Studio"
+CONTACT = "paperkit615@gmail.com"
+PERSONAL = ("0227kkot+", "0227kkot@", "Hongseong", "kkot0227")
+
+PLACEHOLDER = re.compile(r"\[([A-Z][A-Z0-9_]*)\]")
+# Every placeholder on the site was answered on 3 December 2026: the two Gumroad
+# products are live, the video block is replaced by a line about the walkthrough,
+# and the governing law is filled in. A new token is a failure, not a note.
+EXPECTED_PLACEHOLDERS = set()
+RETIRED_PLACEHOLDERS = {"STARTER_URL", "FULL_URL", "DEMO_VIDEO", "PLACEHOLDER",
+                        "REFUND_POLICY", "BEFORE_AFTER"}
+STARTER_GUMROAD = "https://kkotthreads.gumroad.com/l/craftshelf-starter"
+FULL_GUMROAD = "https://kkotthreads.gumroad.com/l/craftshelf-full"
+
+# The six policy paragraphs the owner wrote, word for word. A rewrite here is a
+# change of terms, so the audit keeps the exact wording under lock.
+SERVICE_REFUND = (
+    "You can cancel for a full refund before we start work. After work starts, we "
+    "finish the listed scope and include one round of revisions within 7 days of "
+    "delivery. If we can't deliver the listed scope, we refund the package price. "
+    "We don't guarantee sales, traffic, or rankings, so results alone aren't a "
+    "reason for a refund."
+)
+TOOL_REFUND = (
+    "If the tools don't work in your browser and we can't fix it, you can request a "
+    "refund within 14 days of purchase. Email us from your purchase address with a "
+    "short description."
+)
+KEY_LOST = (
+    "Your license key is in your Gumroad receipt. If you can't find it, email us "
+    "from your purchase address and we'll send it again."
+)
+RETENTION = (
+    "Files you send us for a setup are used only for that job and deleted from our "
+    "devices within 30 days after delivery. The browser tools run on your device and "
+    "don't upload your files."
+)
+LIABILITY = (
+    "Our total liability for any claim is limited to the amount you paid for the "
+    "product or service involved."
+)
+LIFETIME = (
+    "Lifetime means the life of the product. It covers the five tools as sold today "
+    "and updates we release for them. If we ever stop offering them, we'll give at "
+    "least 30 days' notice and keep the last version available to download."
+)
+
+IMAGE = "assets/before-after.png"
+IMAGE_ALT = ("One artwork file becomes five print-size JPG files in one ZIP download.")
+IMAGE_MAX_BYTES = 100 * 1024
+
+results = []
+
+
+def check(ok, label, detail=""):
+    results.append((bool(ok), label, detail))
+    mark = "PASS" if ok else "FAIL"
+    line = f"[{mark}] {label}"
+    if detail:
+        line += f"  ({detail})"
+    print(line)
+    return ok
+
+
+class Doc(HTMLParser):
+    """Collects links, scripts, ids, meta and text from a page."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.scripts = []
+        self.images = []
+        self.alts = []
+        self.ids = []
+        self.metas = {}
+        self.og = {}
+        self.title = ""
+        self._in_title = False
+        self._in_script = False
+        self.text_parts = []
+        self.details = 0
+        self.buttons = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "a" and a.get("href") is not None:
+            self.links.append(a["href"])
+        elif tag == "script":
+            self.scripts.append(a.get("src"))
+            self._in_script = True
+        elif tag == "img":
+            self.images.append(a.get("src", ""))
+            self.alts.append((a.get("src", ""), a.get("alt", "")))
+        elif tag == "meta":
+            if a.get("name"):
+                self.metas[a["name"]] = a.get("content", "")
+            if a.get("property"):
+                self.og[a["property"]] = a.get("content", "")
+        elif tag == "title":
+            self._in_title = True
+        if a.get("id"):
+            self.ids.append(a["id"])
+        if tag == "details":
+            self.details += 1
+        if tag in ("style",):
+            self._skip_depth += 1
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+        if tag == "script":
+            self._in_script = False
+        if tag == "style":
+            self._skip_depth = max(0, self._skip_depth - 1)
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if not self._in_script and not self._skip_depth:
+            self.text_parts.append(data)
+
+    @property
+    def text(self):
+        return re.sub(r"\s+", " ", " ".join(self.text_parts)).strip()
+
+
+def read(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def site_path(from_file, href):
+    """Resolve a relative href to a workspace path, or None for external links."""
+    if href in ("", "#") or href.startswith("#"):
+        return None
+    if href.startswith(("http://", "https://", "mailto:", "tel:", "data:")):
+        return None
+    if href.startswith("//"):
+        return None
+    if href.startswith("/"):
+        return "ABSOLUTE"
+    base = os.path.dirname(from_file)
+    target = os.path.normpath(os.path.join(base, urlsplit(href).path))
+    return target
+
+
+def main():
+    print(f"CraftShelf Studio static audit, root: {ROOT}\n")
+
+    # 1. Files
+    for rel in REQUIRED:
+        exists = os.path.isfile(os.path.join(ROOT, rel))
+        check(exists, f"file exists: {rel}")
+
+    # 2. Size
+    print()
+    total = 0
+    for rel in PAGES + ["style.css"]:
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            continue
+        size = os.path.getsize(path)
+        total += size
+        check(size < MAX_BYTES, f"under 100 KB: {rel}", f"{size/1024:.1f} KB")
+    print(f"       site total: {total/1024:.1f} KB")
+
+    # 3. Wording, characters, banned strings
+    print()
+    all_placeholders = {}
+    for rel in PAGES:
+        raw = read(rel)
+        text = Doc()
+        text.feed(raw)
+        haystack = raw
+        plain = re.sub(r"\s+", " ", text.text)
+
+        found_em = [s for s in FORBIDDEN_STRINGS if s in haystack]
+        check(not found_em, f"no em dash, won sign or Korean unit: {rel}",
+              ", ".join(repr(s) for s in found_em))
+
+        hangul = HANGUL.search(haystack)
+        check(not hangul, f"no Korean characters: {rel}", hangul.group(0) if hangul else "")
+
+        lower = text.text.lower()
+        hits = [w for w in HYPE if w in lower]
+        check(not hits, f"no hype words: {rel}", ", ".join(hits))
+
+        phone = PHONE.search(text.text)
+        check(not phone, f"no phone number: {rel}", phone.group(0) if phone else "")
+
+        check('lang="en"' in raw, f"html lang is English: {rel}")
+
+        # 4. Head
+        check(bool(text.title.strip()), f"title present: {rel}", text.title.strip())
+        check(len(text.metas.get("description", "")) >= 60,
+              f"meta description present: {rel}",
+              f"{len(text.metas.get('description', ''))} chars")
+        for prop in ("og:title", "og:description", "og:type"):
+            check(prop in text.og, f"{prop} present: {rel}")
+
+        # 5. Assets and scripts
+        check("style.css" in raw, f"links shared style.css relatively: {rel}")
+        stray = [s for s in text.images if s != "../" + IMAGE]
+        check(not stray, f"no stray image files: {rel}", ", ".join(stray))
+        if text.images:
+            check(text.images == ["../" + IMAGE],
+                  f"the only image is the before and after: {rel}",
+                  ", ".join(text.images))
+            check(all(alt == IMAGE_ALT for _, alt in text.alts),
+                  f"the image carries its alt text: {rel}",
+                  "; ".join(alt for _, alt in text.alts))
+            check("../" + IMAGE in raw, f"image path is relative from the page: {rel}")
+        ext_scripts = [s for s in text.scripts if s]
+        allowed = {"https://gumroad.com/js/gumroad.js"}
+        check(all(s in allowed for s in ext_scripts),
+              f"only the Gumroad script is external: {rel}", ", ".join(ext_scripts))
+        check(len(text.ids) == len(set(text.ids)), f"no duplicate ids: {rel}")
+
+        # 6. Links
+        broken = []
+        absolute = []
+        external = []
+        for href in text.links:
+            if href.startswith("["):
+                continue
+            target = site_path(rel, href)
+            if target == "ABSOLUTE":
+                absolute.append(href)
+            elif target is None:
+                if href.startswith("http"):
+                    external.append(href)
+            else:
+                full = os.path.join(ROOT, target)
+                if target.endswith("/"):
+                    full = os.path.join(full, "index.html")
+                if not os.path.exists(full):
+                    broken.append(f"{href} -> {target}")
+        check(not absolute, f"no root-absolute internal links: {rel}", ", ".join(absolute))
+        check(not broken, f"every internal link resolves: {rel}", "; ".join(broken))
+
+        # 7. Footer, on every page
+        check("Not affiliated with Etsy, Gumroad, or Pinterest." in text.text,
+              f"affiliation notice: {rel}")
+        check(CONTACT in text.text, f"public contact address in footer: {rel}")
+        check(f'href="mailto:{CONTACT}"' in raw, f"footer address is a mailto link: {rel}")
+        leaked = [s for s in PERSONAL if s.lower() in raw.lower()]
+        check(not leaked, f"no personal address or town in the page: {rel}",
+              ", ".join(leaked))
+
+        for ph in PLACEHOLDER.findall(raw):
+            all_placeholders.setdefault(ph, set()).add(rel)
+
+    # 7b. The before and after picture
+    print()
+    image_path = os.path.join(ROOT, IMAGE)
+    check(os.path.isfile(image_path), f"image exists: {IMAGE}")
+    if os.path.isfile(image_path):
+        size = os.path.getsize(image_path)
+        check(size <= IMAGE_MAX_BYTES, f"image under 100 KB: {IMAGE}",
+              f"{size/1024:.1f} KB")
+        try:
+            from PIL import Image as PILImage
+            with PILImage.open(image_path) as im:
+                check(im.size in ((1000, 640), (1200, 720)),
+                      f"image is 1000x640 or 1200x720: {IMAGE}",
+                      f"{im.size[0]}x{im.size[1]}")
+        except Exception as exc:  # noqa: BLE001
+            check(False, f"image opens: {IMAGE}", str(exc))
+
+    # 8. Shared CSS sanity
+    css = read("style.css")
+    check(not HANGUL.search(css), "style.css has no Korean characters")
+    check("—" not in css, "style.css has no em dash")
+    check(css.count("{") == css.count("}"), "style.css braces balance",
+          f"{css.count('{')} open, {css.count('}')} close")
+
+    # 9. Page specific content
+    print()
+    hub = Doc(); hub.feed(read("index.html"))
+    for href in ("./backup/", "./tools/",
+                 "https://0227kkot-dev.github.io/second-store-kit/checker.html"):
+        check(href in hub.links, f"hub links to {href}")
+
+    backup_raw = read("backup/index.html")
+    backup = Doc(); backup.feed(backup_raw)
+    btext = backup.text
+    for needle in ["$99", "$149", "$349", "3 slots", "48 hours", "5 business days",
+                   "10 products", "30 products", "14 days", "email sample",
+                   "5-tool Browser Pass", "revenue or traffic guarantees",
+                   "Etsy listings", "Logo design",
+                   "external links or discount offers inside Etsy"]:
+        check(needle.lower() in btext.lower(), f"backup page mentions: {needle}")
+    check("https://kkotthreads.gumroad.com/l/second-store-beta" in backup.links,
+          "beta button uses the live Gumroad URL")
+    check("[STARTER_URL]" not in backup_raw and "[FULL_URL]" not in backup_raw,
+          "starter and full placeholders are gone")
+    for url, label in ((STARTER_GUMROAD, "starter"), (FULL_GUMROAD, "full")):
+        check(url in backup.links, f"{label} button uses its live Gumroad URL", url)
+    check(backup.links.count(STARTER_GUMROAD) == 1 and backup.links.count(FULL_GUMROAD) == 1,
+          "each package links to its own product exactly once")
+    check("[DEMO_VIDEO]" not in backup_raw, "store build video placeholder is gone")
+    check("btn-pending" not in backup_raw and 'class="todo"' not in backup_raw,
+          "no pending button or checkout note is left on the backup page")
+    check(backup.details == 6, "backup page has exactly 6 FAQ items", str(backup.details))
+
+    tools = Doc(); tools.feed(read("tools/index.html"))
+    ttext = tools.text
+    for needle in ["PrintPacker", "CSV Bridge", "QR Slip", "Size & Care Card",
+                   "BatchPhoto Sorter", "$19", "Your files stay on your device",
+                   "local storage", "300 DPI"]:
+        check(needle.lower() in ttext.lower(), f"tools page mentions: {needle}")
+    trial = "https://0227kkot-dev.github.io/sellerkit-global/"
+    check(tools.links.count(trial) >= 5, "each tool links to the free trial",
+          f"{tools.links.count(trial)} links")
+    check("https://kkotthreads.gumroad.com/l/sellerkit-global" in tools.links,
+          "pass button uses the live Gumroad URL")
+
+    # 9c. The two honest notes under PrintPacker, and the file names drawn
+    # into the before and after picture (SK.slugify fallback 'artwork', then
+    # '_' + r.id + '_' + r.tag + '_300dpi.jpg' from parts/05_tools_a.js).
+    for note in (
+        "Output sharpness depends on your original file.",
+        "Works best on a desktop browser. Large 24 x 36 in exports can exceed "
+        "Etsy's 20 MB per-file limit depending on artwork detail.",
+    ):
+        check(note in ttext, "tools page: honest note present", note[:48] + "...")
+
+    PRINT_NAMES = [
+        "artwork_2x3_24x36in_300dpi.jpg",
+        "artwork_3x4_18x24in_300dpi.jpg",
+        "artwork_4x5_16x20in_300dpi.jpg",
+        "artwork_iso_a2_420x594mm_300dpi.jpg",
+        "artwork_11x14_11x14in_300dpi.jpg",
+    ]
+    maker = read("test/make_before_after.py")
+    lost = [n for n in PRINT_NAMES if n not in maker]
+    check(not lost, "image script draws the five real PrintPacker names",
+          ", ".join(lost))
+    check("artwork_printpack_300dpi.zip" in maker,
+          "image script draws the real ZIP name")
+
+    terms = Doc(); terms.feed(read("terms.html"))
+    terms_plain = terms.text
+    check("Governing law and the place where a dispute would be handled: Republic of Korea" in terms_plain,
+          "terms: governing law is filled in")
+    privacy = Doc(); privacy.feed(read("privacy.html"))
+    privacy_plain = privacy.text
+
+    # 9b. The six policy paragraphs, word for word
+    print()
+    check(SERVICE_REFUND in btext, "backup page: service refund text, verbatim")
+    check(SERVICE_REFUND in terms_plain, "terms: service refund text, verbatim")
+    check(TOOL_REFUND in ttext, "tools page: tools refund text, verbatim")
+    check(TOOL_REFUND in terms_plain, "terms: tools refund text, verbatim")
+    check(KEY_LOST in ttext, "tools page: lost key text, verbatim")
+    check(KEY_LOST in terms_plain, "terms: lost key text, verbatim")
+    check(RETENTION in privacy_plain, "privacy: file retention text, verbatim")
+    check(LIABILITY in terms_plain, "terms: liability cap text, verbatim")
+    check(LIFETIME in terms_plain, "terms: meaning of lifetime, verbatim")
+    check("[BEFORE_AFTER]" not in read("tools/index.html"),
+          "tools page: before and after placeholder is replaced by the picture")
+
+    # 10. Placeholders
+    print()
+    retired = RETIRED_PLACEHOLDERS & set(all_placeholders)
+    check(not retired, "answered placeholders are gone",
+          ", ".join(sorted(retired)))
+    extra = set(all_placeholders) - EXPECTED_PLACEHOLDERS
+    check(not extra, "no unexpected placeholder tokens",
+          ", ".join(sorted(extra)))
+    missing = EXPECTED_PLACEHOLDERS - set(all_placeholders)
+    check(not missing, "expected placeholders are still present",
+          ", ".join(sorted(missing)))
+    check(not all_placeholders, "no placeholders left on any page",
+          ", ".join(sorted(all_placeholders)))
+    print("\nPlaceholders left for the owner:")
+    for name in sorted(all_placeholders):
+        print(f"  {name}  in {', '.join(sorted(all_placeholders[name]))}")
+
+    # Brand consistency
+    print()
+    for rel in PAGES + ["README.md"]:
+        raw = read(rel)
+        check(BRAND in raw, f"brand name present: {rel}")
+        check("Kkot Studio" not in raw, f"old brand name absent: {rel}")
+
+    failed = [r for r in results if not r[0]]
+    print(f"\n{len(results) - len(failed)} passed, {len(failed)} failed, "
+          f"{sum(len(v) for v in all_placeholders.values())} placeholder tokens")
+    if failed:
+        print("\nFailures:")
+        for _, label, detail in failed:
+            print(f"  - {label} {detail}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
