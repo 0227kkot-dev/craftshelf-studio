@@ -1,102 +1,55 @@
-# CraftShelf Studio, hub site
+# CraftShelf Studio, free cross-stitch pattern studio
 
-A small static site for an Etsy pattern seller audience: a second storefront set up for you (`/backup/`) and five browser tools for listing day (`/tools/`).
+A small static site built around one free tool: Pattern Studio turns a photo into a cross-stitch chart with DMC thread matching, similar color merge, skein counts and a print-ready PDF. No account, no payment, and the photo never leaves the browser tab.
 
-Plain HTML and CSS. No framework, no build step, no server, no analytics. The only external script is Gumroad's checkout overlay on the two pages with live buy buttons. The two fonts (Plus Jakarta Sans for headings, Inter for body) are self-hosted woff2 files in `assets/fonts/`, so there is no external font request either.
+Plain HTML, CSS and one self-contained app file. No framework, no build step, no server. The fonts (Plus Jakarta Sans for headings, Inter for body) are self-hosted woff2 files in `assets/fonts/`. The only outside scripts are GoatCounter (`//gc.zgo.at/count.js`, one anonymous visit and action count) and, on the two pages that still carry a Gumroad button, Gumroad's overlay.
 
 ```
-index.html            hub: hero with the before and after preview, stat band,
-                      self vs done-for-you choice, time table, scan cards, checker
-backup/index.html     time table, packages, scope table, process, FAQ
-tools/index.html      PrintPacker hero with the picture, four more tools, the $19 pass
-privacy.html          what happens to files, browser storage, order data
-terms.html            scope, payment, key, refunds, what lifetime means
-style.css             shared styles for every page, self-hosted fonts
-assets/fonts/         plus-jakarta-sans-var.woff2 and inter-var.woff2, latin subset,
-                      downloaded from Google Fonts on 3 December 2026
-assets/before-after.png  the before and after picture, now on the hub hero and the tools page
-assets/craftshelf-starter-cover.png  Gumroad cover, Starter, 1280x720
-assets/craftshelf-full-cover.png     Gumroad cover, Full, 1280x720
-assets/craftshelf-starter-thumb.png  Gumroad thumbnail, 600x600
-assets/craftshelf-full-thumb.png     Gumroad thumbnail, 600x600
-README.md             this file
-test/audit.py         static checks: sizes, wording, links, required specs
-test/make_before_after.py  redraws assets/before-after.png with Pillow
-test/make_covers.py        redraws the four Gumroad cover and thumbnail images
-test/make_welcome_pdfs.py  redraws the two welcome PDFs in delivery/
-delivery/                  the welcome PDFs uploaded to Gumroad, not published on Pages
-test/browser_check.py Playwright checks at 1280 px and 390 px, plus screenshots
-test/event_check.py   Playwright check that clicks every tracked link and button
-                      and records what GoatCounter would send; the endpoint is
-                      intercepted, so nothing reaches the live account
+index.html                          hub: the free converter, the quiz, the original patterns,
+                                    subject landing pages, the coffee link
+pattern/index.html                  the tool page: features, sizes, the animal pattern band
+pattern/app.html                    the converter itself: 489 DMC colours, 200 x 200, 48 colours,
+                                    similar color merge, confetti cleanup, skein list, PNG, PDF
+pattern/pet-photo-to-cross-stitch.html
+pattern/wedding-photo-cross-stitch.html
+pattern/flower-cross-stitch-pattern.html
+                                    search landing pages, each with a start button above the fold
+pattern/quiz.html                   the nine question stitcher quiz
+backup/index.html                   the closed setup packages, kept reachable but no longer linked
+tools/index.html                    the five browser tools, kept reachable but no longer linked
+privacy.html                        files, browser storage, order data
+terms.html                          scope, payment, refunds, what lifetime means
+style.css                           shared styles for every page
+assets/fonts/                       plus-jakarta-sans-var.woff2 and inter-var.woff2
+assets/pattern-preview.png          the chart cover and symbol sheet, used on the hub and the tool page
+assets/before-after.png             the five print file names, still used on the tools page
+test/audit.py                       static checks: sizes, wording, links, required content
+test/browser_check.py               Playwright at 1280 px and 390 px, console, layout, screenshots
+test/event_check.py                 clicks every tracked link and button, captured offline
+test/out/                           screenshots and exported files from the checks
 ```
+
+## The free model
+
+Every feature is free at every size: 200 x 200 stitches, 48 DMC colors, the 2400 px PNG, the listing kit and the print PDF. There is no access code, no local storage flag and no checkout inside the app.
+
+Money sits outside the tool:
+
+- Original animal patterns, $5.99, on Gumroad, with code `FIRST30` for the first 30 customers.
+- A $3 coffee through Buy Me a Coffee.
+- Both links appear under the export buttons in the app, on the tool page, on the hub and on the landing pages, and on the last page of every generated PDF, next to a QR code for the tool page.
+
+## The PDF
+
+The PDF is built in the browser with no library. A cover with a digital preview, the DMC thread list with stitches, meters and skeins to buy, an overview map, 40 x 40 chart sheets with a 2 stitch overlap, and a final "More Patterns" page with a 33 x 33 QR code (version 4, error correction M) drawn as vector squares. `test/audit.py` checks that the QR matrix and its drawing function are present; the rendered page was decoded with OpenCV during the build.
 
 ## Deploy on GitHub Pages
 
-The site uses relative links only (`../style.css`, `./backup/`, `../index.html`), so it works at a project address like `https://<user>.github.io/craftshelf-studio/` and at a domain root without a single change. Never replace them with paths that start with `/`.
+The site uses relative links only (`../style.css`, `./app.html`), so it works at a project address like `https://0227kkot-dev.github.io/craftshelf-studio/` and at a domain root without a change. Never replace them with paths that start with `/`.
 
-1. Create a new public repository named `craftshelf-studio`. Do not touch `second-store-kit` or `sellerkit-global`.
-2. Upload the contents of this folder to the root of the new repository, keeping the `backup/` and `tools/` folders. With the GitHub CLI:
-
-   ```bash
-   cd projects/craftshelf-studio
-   gh repo create craftshelf-studio --public --source=. --remote=origin --push
-   ```
-
-   Or with git:
-
-   ```bash
-   cd projects/craftshelf-studio
-   git init
-   git add .
-   git commit -m "CraftShelf Studio hub site"
-   git branch -M main
-   git remote add origin git@github.com:0227kkot-dev/craftshelf-studio.git
-   git push -u origin main
-   ```
-
-3. In the repository: Settings > Pages > Build and deployment > Source: `Deploy from a branch`, Branch: `main`, folder `/ (root)`. Save.
-4. Wait for the first build (usually under two minutes), then open `https://0227kkot-dev.github.io/craftshelf-studio/`.
-5. Check each page from the live address: hub, `/backup/`, `/tools/`, `/privacy.html`, `/terms.html`. The relative links are the part that a project subpath breaks, so open every page at least once.
-6. After the first deploy, add the live address as `og:url` on each page if you want link previews to carry it. It is left out on purpose until the address exists.
-7. Contact address is live: `paperkit615@gmail.com`, wrapped in `mailto:` in the footer of all five HTML files and in the body of `privacy.html` and `terms.html`. Change it in those files and in this README if the address ever moves.
-
-## Live links and placeholders
-
-| Item | Where | State |
-|---|---|---|
-| Beta setup, $99 | `backup/index.html` | Live: `https://kkotthreads.gumroad.com/l/second-store-beta` |
-| Starter, $149 | `backup/index.html` | Live: `https://kkotthreads.gumroad.com/l/craftshelf-starter` |
-| Full, $349 | `backup/index.html` | Live: `https://kkotthreads.gumroad.com/l/craftshelf-full` |
-| Tools pass, $19 | `tools/index.html` | Live: `https://kkotthreads.gumroad.com/l/sellerkit-global` |
-| Tools, free trial | `tools/index.html` | Live: `https://0227kkot-dev.github.io/sellerkit-global/` |
-| Free checker | hub, `backup/` | Live: `https://0227kkot-dev.github.io/second-store-kit/checker.html` |
-| Refund policy | `terms.html`, `backup/`, `tools/` | Written by the owner, same wording on all three |
-| Contact address | footer of all five pages, privacy, terms | Live: `mailto:paperkit615@gmail.com` |
-| Store build video | `backup/index.html` | No video. The block is replaced by a line about the preview link and the walkthrough |
-| Before and after | `index.html`, `tools/index.html` | `assets/before-after.png` on the hub, `../assets/before-after.png` on the tools page, 1000x640, the five real PrintPacker file names |
-| Key reissue, file retention, lifetime, liability cap | `terms.html`, `privacy.html`, `tools/` | Written by the owner |
-| Governing law | `terms.html` section 9 | Filled: Republic of Korea |
-
-Nothing on the site quotes a testimonial, a sales figure or a traffic number. None were invented.
-
-The six policy paragraphs (service refunds, tools refunds, lost key, file retention, liability cap, and what lifetime means) are the owner's own wording. `audit.py` holds them word for word and fails if a page drifts from them.
-
-The live links and the four Gumroad product pages were checked on 3 December 2026 and all answered 200. The $99 beta button was also opened in a browser: Gumroad's overlay loads the published product, "Etsy Safety Net: Second Store + Pinterest Setup (Beta)". Its cover art still shows the old KkotThreads Studio name, so the cover and the product copy may need a pass before traffic arrives.
-
-The $149 Starter and $349 Full products were created on 3 December 2026 in the same Gumroad account, with their own covers and thumbnails, a one-page welcome PDF in the Content tab, 30-day refunds, and `paperkit615@gmail.com` as the only contact. Both are published.
-
-## Changing the studio name
-
-The name appears as `CraftShelf Studio` in page titles, meta tags, the brand mark in every header and footer, body copy, and this README. To rename it everywhere:
-
-```bash
-cd projects/craftshelf-studio
-grep -rl "CraftShelf Studio" --include="*.html" . | xargs sed -i 's/CraftShelf Studio/New Name Studio/g'
-grep -rl "CraftShelf</b> Studio" --include="*.html" . | xargs sed -i 's/CraftShelf<\/b> Studio/New Name<\/b> Studio/g'
-```
-
-The second line covers the two-part wordmark (`<b>CraftShelf</b> Studio`). The `--include` keeps this README out of the replacement, so edit the name here by hand afterwards. Then re-run the checks.
+1. Push to `0227kkot-dev/craftshelf-studio` on `main`.
+2. Settings > Pages > Build and deployment > Source: `Deploy from a branch`, Branch: `main`, folder `/ (root)`.
+3. Open the live address and check the hub, `/pattern/`, `/pattern/app.html` and the three landing pages.
 
 ## Checks
 
@@ -108,28 +61,27 @@ python3 test/browser_check.py   # live pages at 1280 px and 390 px, console, lay
 python3 test/event_check.py     # every tracked link and button, captured offline
 ```
 
-`audit.py` fails on any internal `href` or `src` that starts with `/`, any em dash, any Korean text or won symbol, the banned hype words, a page over 100 KB, or a required element that has gone missing. It also keeps the six policy paragraphs word for word, and checks that `assets/before-after.png` is the only image, is 1000x640 or 1200x720, and stays under 100 KB. It lists the remaining `[...]` placeholders rather than failing on them, because they are deliberate.
-
-To redraw the picture after a colour or copy change: `python3 test/make_before_after.py`.
-
-`browser_check.py` opens all five pages at desktop and mobile width, collects console errors and failed requests, checks for sideways scrolling and for text that runs outside its container, and writes screenshots to `test/out/`. The full-page desktop shots of the hub, backup and tools pages also land in `/workspace/downloads/` as `craftshelf-v2-hub.png`, `craftshelf-v2-backup.png` and `craftshelf-v2-tools.png`.
+`audit.py` fails on any internal `href` or `src` that starts with `/`, any em dash, middle dot, Korean text or won symbol, any "ai", "bot" or "automation" wording, the banned hype words, a page over 100 KB, or a required element that has gone missing. It also keeps the six policy paragraphs of the closed package pages word for word, and checks that the landing pages carry a start button inside their first section.
 
 ## Action counts
 
-GoatCounter counts visits and, from 3 December 2026, a small set of actions. Each page has one inline helper that sends `{path: 'event/<name>', event: true}` through the same `craftshelf.goatcounter.com` account, and only when `window.goatcounter.count` exists, so a blocked or offline counter never interrupts a click. Clicks made before the counter script finishes are queued and flushed on load, on `pagehide` and on a short timer.
+GoatCounter counts visits and a small set of actions. Each page has one inline helper that sends `{path: 'event/<name>', event: true}` through `craftshelf.goatcounter.com`, and only when `window.goatcounter.count` exists, so a blocked counter never interrupts a click.
 
-The events are: `go-tools`, `go-backup`, `go-pattern`, `checker-open` on the hub; `gumroad-click-second-store-beta`, `gumroad-click-craftshelf-starter`, `gumroad-click-craftshelf-full` on the packages page; `tool-open-printpacker`, `tool-open-csvbridge`, `tool-open-qrslip`, `tool-open-sizecare`, `tool-open-batchphoto` and `gumroad-click-sellerkit-global` on the tools page; `pattern-open-app`, `pattern-quiz` and `gumroad-pattern-pro` on the Pattern Studio page; `quiz-start`, `quiz-complete` and `quiz-to-pattern` in the quiz; `pattern-generate`, `pattern-pdf`, `pattern-pro-click` and `gumroad-pattern-pro` in the trial app.
+The events are: `go-pattern`, `pattern-open-app`, `pattern-quiz`, `promo-animal`, `promo-coffee`, `landing-pet`, `landing-wedding`, `landing-flower` on the hub; `pattern-open-app`, `pattern-quiz`, `promo-animal`, `promo-coffee`, `landing-pet`, `landing-wedding`, `landing-flower` on the tool page; `landing-start` and `promo-animal` on each landing page; `quiz-start`, `quiz-complete`, `quiz-to-pattern` in the quiz; `pattern-generate`, `pattern-pdf`, `promo-animal`, `promo-coffee` in the app; and the older tool and package events on `backup/` and `tools/`.
 
-No cookie and no identifier is added: an event is stored exactly like a page total, so the site still sets no cookies and stores no IP addresses. The privacy page says this in its own words. The checker itself runs on the separate `second-store-kit` site, so this repository can only count the clicks that leave for it (`checker-open`).
+No cookie and no identifier is added. The GoatCounter site stays private (`Only logged in users`).
 
-The GoatCounter site stays private (`Only logged in users`), so the dashboard and the event names are not public.
+## Copy rules
 
-## Round 2 redesign notes
-
-The first round used Georgia for headings and a plain system stack for body text. The second round moves to Plus Jakarta Sans (headings) and Inter (body), both loaded from `assets/fonts/` with `@font-face`, so the audit's no-external-script rule still holds. The hub gained an above-the-fold result preview (the before and after picture), a stat band, a self serve versus done-for-you choice, and a time comparison table; the backup page gained the same comparison table with per-package columns. Fear-led copy about Etsy trouble was softened into a second channel and asset ownership framing. The free trial limits, the prices, the Gumroad links, the six policy paragraphs and the contact address did not change.
+- English only. No Korean, no won symbol.
+- No em dash and no middle dot.
+- No "ai", "bot" or "automation" wording.
+- No hype adjectives and no promise of sales or traffic.
+- Thread amounts are estimates, the previews are digital renderings, and Pattern Keeper compatibility is not promised.
+- Not affiliated with Etsy, Gumroad, Pinterest or DMC.
+- Contact address: `paperkit615@gmail.com`, in the footer of every public page.
 
 ## Notes
 
-- Prices are USD only. Do not add a won price or a Korean version.
-- Copy rule for future edits: no em dash, no hype adjectives, no promise of sales or traffic, no Etsy buyer being sent anywhere.
-- The Etsy safe claim depends on the work happening outside Etsy. Keep the wording on `/backup/` about no edits, no messages and no external links inside Etsy.
+- `backup/` and `tools/` still describe the closed setup packages and the $19 tools pass. They are no longer linked from the hub or listed in `sitemap.xml`, and their `terms.html` paragraphs are still the owner's original wording. If those pages are ever removed, retire their audit checks at the same time.
+- Prices are USD only.

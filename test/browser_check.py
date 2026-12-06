@@ -34,9 +34,13 @@ PAGES = [
     ("backup", "backup/index.html"),
     ("tools", "tools/index.html"),
     ("pattern", "pattern/index.html"),
+    ("pet", "pattern/pet-photo-to-cross-stitch.html"),
+    ("wedding", "pattern/wedding-photo-cross-stitch.html"),
+    ("flower", "pattern/flower-cross-stitch-pattern.html"),
     ("privacy", "privacy.html"),
     ("terms", "terms.html"),
 ]
+LANDING = {"pet", "wedding", "flower"}
 SHOT_PAGES = {"hub", "backup", "tools", "pattern"}
 VIEWPORTS = [("desktop", 1280, 900), ("mobile", 390, 844)]
 
@@ -272,8 +276,20 @@ def run():
                               f"file names render at least {IMAGE_NAME_MIN_CSS:.0f}px: {label}",
                               f"image {shown:.0f}px wide, names {eff:.1f}px")
 
+                    # The landing pages must offer the start button in the first
+                    # screen, with no scrolling at a phone viewport.
+                    if name in LANDING:
+                        box = page.eval_on_selector(
+                            ".lp-start",
+                            "e => { const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom, h: r.height}; }")
+                        check(box["h"] >= 56,
+                              f"start button is large: {label}", f"{box['h']:.0f}px tall")
+                        check(box["bottom"] <= height,
+                              f"start button is above the fold: {label}",
+                              f"bottom {box['bottom']:.0f} vs viewport {height}")
+
                     # Buy buttons point at the live Gumroad pages.
-                    if name in ("backup", "tools", "pattern"):
+                    if name in ("backup", "tools"):
                         gum = page.eval_on_selector_all(
                             "a.gumroad-button", "els => els.map(e => e.getAttribute('href'))")
                         check(len(gum) >= 1, f"Gumroad overlay button present: {label}")
@@ -319,12 +335,16 @@ def run():
                 apage.goto(base + "pattern/app.html", wait_until="load", timeout=30000)
                 apage.wait_for_timeout(1200)
                 label = f"pattern app @ {width}px"
-                check("Stitch Studio" in apage.title(), f"app title set: {label}", apage.title())
+                check("Pattern Studio" in apage.title(), f"app title set: {label}", apage.title())
                 check(not aerr, f"app has no JavaScript exceptions: {label}",
                       " | ".join(aerr)[:300])
                 limit = apage.locator("#limitNote").inner_text()
-                check("80" in limit and "16" in limit,
-                      f"app states its free limit in the panel: {label}", limit)
+                check("200" in limit and "48" in limit and "payment" in limit,
+                      f"app states the full limit with no payment: {label}", limit)
+                check(apage.locator("#btnUnlockTop").count() == 0,
+                      f"app has no unlock button: {label}")
+                check(apage.locator("#merge").count() == 1,
+                      f"app has the similar color merge control: {label}")
                 check(apage.locator("#fileInput").count() == 1,
                       f"app has the photo input: {label}")
                 check(apage.locator("#btnPng").count() == 1,

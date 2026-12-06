@@ -102,14 +102,17 @@ def main():
 
         # 1. Hub
         open_page("index.html")
-        for selector in ("a[href='./tools/']", "a[href='./backup/']",
-                         "a[href='./pattern/']",
-                         "a[href='https://0227kkot-dev.github.io/second-store-kit/checker.html']"):
+        for selector, name in (
+            ("a[href='./pattern/'] >> nth=0", "go-pattern"),
+            ("a[href='./pattern/app.html'] >> nth=0", "pattern-open-app"),
+            ("a[href='./pattern/quiz.html'] >> nth=0", "pattern-quiz"),
+            ("a[data-gc='promo-animal'] >> nth=0", "promo-animal"),
+            ("a[data-gc='promo-coffee'] >> nth=0", "promo-coffee"),
+            ("a[href='./pattern/pet-photo-to-cross-stitch.html'] >> nth=0", "landing-pet"),
+        ):
             page.click(selector, no_wait_after=True)
             page.wait_for_timeout(250)
-        hub = events()
-        for name in ("go-tools", "go-backup", "go-pattern", "checker-open"):
-            check("event/" + name in hub, "hub sends event/" + name)
+            check("event/" + name in events(), "hub sends event/" + name)
 
         # 2. Packages page
         open_page("backup/index.html")
@@ -138,13 +141,27 @@ def main():
         # 4. Pattern page
         open_page("pattern/index.html")
         for selector, name in (
-            ("a[href='./app.html']", "pattern-open-app"),
-            ("a[href='https://kkotthreads.gumroad.com/l/cross-stitch-studio']", "gumroad-pattern-pro"),
-            ("a[href='./quiz.html']", "pattern-quiz"),
+            ("a[href='./app.html'] >> nth=0", "pattern-open-app"),
+            ("a[data-gc='promo-animal'] >> nth=0", "promo-animal"),
+            ("a[data-gc='promo-coffee'] >> nth=0", "promo-coffee"),
+            ("a[href='./quiz.html'] >> nth=0", "pattern-quiz"),
+            ("a[href='./wedding-photo-cross-stitch.html'] >> nth=0", "landing-wedding"),
         ):
             page.click(selector, no_wait_after=True)
             page.wait_for_timeout(250)
             check("event/" + name in events(), "pattern page sends event/" + name)
+
+        # 4b. Landing pages: the start button and the studio links
+        for path, label in (("pattern/pet-photo-to-cross-stitch.html", "pet"),
+                            ("pattern/wedding-photo-cross-stitch.html", "wedding"),
+                            ("pattern/flower-cross-stitch-pattern.html", "flower")):
+            open_page(path)
+            page.click("a.lp-start", no_wait_after=True)
+            page.wait_for_timeout(250)
+            check("event/landing-start" in events(), label + " page sends event/landing-start")
+            page.click("a[data-gc='promo-animal'] >> nth=0", no_wait_after=True)
+            page.wait_for_timeout(250)
+            check("event/promo-animal" in events(), label + " page sends event/promo-animal")
 
         # 5. Quiz, answered through to the result and the CTA
         open_page("pattern/quiz.html")
@@ -160,24 +177,21 @@ def main():
         check("event/quiz-complete" in quiz, "quiz sends event/quiz-complete")
         check("event/quiz-to-pattern" in quiz, "quiz sends event/quiz-to-pattern")
 
-        # 6. Trial app: PRO modal, Gumroad button, a real generate, print PDF
+        # 6. Converter app: a real generate, a free PDF, the two links
         open_page("pattern/app.html")
-        page.click("#btnUnlockTop")
-        page.wait_for_timeout(200)
-        check("event/pattern-pro-click" in events(), "app sends event/pattern-pro-click")
-        page.click("#buyLink", no_wait_after=True)
-        page.wait_for_timeout(250)
-        check("event/gumroad-pattern-pro" in events(), "app sends event/gumroad-pattern-pro")
-
-        page.fill("#codeInput", "STITCH-PRO-26")
-        page.click("#btnRedeem")
-        page.wait_for_timeout(400)
+        check(page.locator("#btnUnlockTop").count() == 0, "app has no unlock button")
         page.click("[data-sample] >> nth=0")
         page.wait_for_timeout(1000)
         page.click("#btnGenerate")
         check(wait_event("pattern-generate"), "app sends event/pattern-generate")
         page.click("#btnPdf")
-        check(wait_event("pattern-pdf", 45), "app sends event/pattern-pdf after PRO unlock")
+        check(wait_event("pattern-pdf", 90), "app sends event/pattern-pdf with no payment")
+        page.click("a[data-gc='promo-animal']", no_wait_after=True)
+        page.wait_for_timeout(250)
+        check("event/promo-animal" in events(), "app sends event/promo-animal")
+        page.click("a[data-gc='promo-coffee']", no_wait_after=True)
+        page.wait_for_timeout(250)
+        check("event/promo-coffee" in events(), "app sends event/promo-coffee")
 
         check(not errors, "no JavaScript errors on the tracked pages", " | ".join(errors)[:300])
         ctx.close()

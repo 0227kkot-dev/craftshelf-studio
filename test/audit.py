@@ -14,8 +14,11 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LANDING_PAGES = ["pattern/pet-photo-to-cross-stitch.html",
+                 "pattern/wedding-photo-cross-stitch.html",
+                 "pattern/flower-cross-stitch-pattern.html"]
 PAGES = ["index.html", "backup/index.html", "tools/index.html", "pattern/index.html",
-         "privacy.html", "terms.html"]
+         "privacy.html", "terms.html"] + LANDING_PAGES
 # The free trial is one self-contained HTML file with the palette and the
 # drawing code inside it, so it is held to its own size cap instead of the
 # 100 KB page cap.
@@ -30,7 +33,9 @@ HYPE = [
     "ultimate", "skyrocket", "dominate your", "10x", "guaranteed sales",
     "guaranteed traffic", "transform your", "next-level", "must-have", "insanely",
 ]
-FORBIDDEN_STRINGS = ["—", "&mdash;", "&ndash;", "₩", "원"]
+FORBIDDEN_STRINGS = ["—", "&mdash;", "&ndash;", "·", "&middot;", "₩", "원"]
+# Words the owner asked to keep off every page, in any case.
+BANNED_WORDS = ["ai", "bot", "bots", "automated", "automation", "automatic"]
 HANGUL = re.compile(r"[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]")
 PHONE = re.compile(r"\b0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b")
 BRAND = "CraftShelf Studio"
@@ -86,6 +91,7 @@ LIFETIME = (
 )
 
 IMAGE = "assets/before-after.png"
+HUB_IMAGE = "assets/pattern-preview.png"
 IMAGE_ALT = ("One artwork file becomes five print-size JPG files in one ZIP download.")
 IMAGE_MAX_BYTES = 100 * 1024
 
@@ -219,8 +225,12 @@ def main():
         plain = re.sub(r"\s+", " ", text.text)
 
         found_em = [s for s in FORBIDDEN_STRINGS if s in haystack]
-        check(not found_em, f"no em dash, won sign or Korean unit: {rel}",
+        check(not found_em, f"no em dash, middle dot, won sign or Korean unit: {rel}",
               ", ".join(repr(s) for s in found_em))
+
+        words = set(re.findall(r"[a-z]+", text.text.lower())) | set(re.findall(r"[a-z]+", raw.lower()))
+        banned = [w for w in BANNED_WORDS if w in words]
+        check(not banned, f"no ai, bot or automation wording: {rel}", ", ".join(banned))
 
         hangul = HANGUL.search(haystack)
         check(not hangul, f"no Korean characters: {rel}", hangul.group(0) if hangul else "")
@@ -247,7 +257,7 @@ def main():
         if rel == "pattern/index.html":
             expected_src = "../assets/pattern-preview.png"
         elif rel == "index.html":
-            expected_src = IMAGE
+            expected_src = HUB_IMAGE
         else:
             expected_src = "../" + IMAGE
         check("style.css" in raw, f"links shared style.css relatively: {rel}")
@@ -257,14 +267,9 @@ def main():
             check(text.images == [expected_src],
                   f"page preview image matches expected: {rel}",
                   ", ".join(text.images))
-            if rel == "pattern/index.html":
-                check(all(len(alt.strip()) > 10 for _, alt in text.alts),
-                      f"the image carries its alt text: {rel}",
-                      "; ".join(alt for _, alt in text.alts))
-            else:
-                check(all(alt == IMAGE_ALT for _, alt in text.alts),
-                      f"the image carries its alt text: {rel}",
-                      "; ".join(alt for _, alt in text.alts))
+            check(all(len(alt.strip()) > 10 for _, alt in text.alts),
+                  f"the image carries its alt text: {rel}",
+                  "; ".join(alt for _, alt in text.alts))
             check(expected_src in raw, f"image path is relative from the page: {rel}")
         ext_scripts = [s for s in text.scripts if s]
         allowed = {"https://gumroad.com/js/gumroad.js", GOATCOUNTER_JS,
@@ -340,9 +345,16 @@ def main():
     # 9. Page specific content
     print()
     hub = Doc(); hub.feed(read("index.html"))
-    for href in ("./backup/", "./tools/",
-                 "https://0227kkot-dev.github.io/second-store-kit/checker.html"):
+    hub_raw = read("index.html")
+    for href in ("./pattern/", "./pattern/app.html", "./pattern/quiz.html",
+                 "https://kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle/FIRST30",
+                 "https://buymeacoffee.com/kkotthreads"):
         check(href in hub.links, f"hub links to {href}")
+    for closed in ("./backup/", "./tools/", "second-store-kit",
+                   "$99", "$149", "$349", "sellerkit", "SellerKit"):
+        check(closed not in hub_raw, f"hub drops the closed offer: {closed}")
+    for needle in ("Pattern Studio", "free", "quiz", "animal", "FIRST30"):
+        check(needle.lower() in hub.text.lower(), f"hub mentions: {needle}")
 
     backup_raw = read("backup/index.html")
     backup = Doc(); backup.feed(backup_raw)
@@ -383,17 +395,25 @@ def main():
     # limit, the 2400 px PRO PNG, the 489-color DMC list) so they cannot drift
     # into a claim the app does not keep.
     print()
-    PATTERN_GUMROAD = "https://kkotthreads.gumroad.com/l/cross-stitch-studio"
+    BUNDLE_GUMROAD = "https://kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle/FIRST30"
+    COFFEE = "https://buymeacoffee.com/kkotthreads"
     pattern = Doc(); pattern.feed(read("pattern/index.html"))
     ptext = pattern.text
-    check("./app.html" in pattern.links, "pattern page opens the free trial app")
-    check(PATTERN_GUMROAD in pattern.links, "pattern page buys on the live Gumroad URL")
-    for needle in ["$19", "one time", "no subscription", "no upload",
-                   "80 x 80", "16 colors", "Confetti", "cell editing",
-                   "Watermarked", "200 x 200", "48 colors", "489", "CIELAB",
-                   "2400 px", "print-ready PDF", "2000 px", "Pattern Keeper",
-                   "not guaranteed", "local storage", "14 days"]:
+    pattern_raw = read("pattern/index.html")
+    check("./app.html" in pattern.links, "pattern page opens the converter")
+    check(BUNDLE_GUMROAD in pattern.links, "pattern page links the original patterns")
+    check(COFFEE in pattern.links, "pattern page links the coffee page")
+    for needle in ["free", "no account", "no upload", "200 x 200", "48 DMC",
+                   "similar color merge", "Confetti", "cell editing", "skein",
+                   "489", "CIELAB", "print-ready PDF", "40 x 40", "Pattern Keeper",
+                   "FIRST30"]:
         check(needle.lower() in ptext.lower(), f"pattern page mentions: {needle}")
+    check("$19" not in pattern_raw and "PRO" not in pattern_raw,
+          "pattern page carries no paywall")
+    for page in ("pet-photo-to-cross-stitch", "wedding-photo-cross-stitch",
+                 "flower-cross-stitch-pattern"):
+        check("./" + page + ".html" in pattern.links,
+              f"pattern page links the {page} note")
     check("digital rendering" in ptext.lower(),
           "pattern page: previews are renderings, not stitched photos")
     check("Not affiliated with DMC" in ptext, "pattern page: DMC disclaimer")
@@ -401,27 +421,70 @@ def main():
           "pattern page carries the brand and the page name")
 
     app_raw = read(APP)
-    check("Free plan: up to 80 × 80 stitches and 16 DMC colors." in app_raw,
-          "the free trial states its own limit")
-    check("var maxPx = S.pro ? 2400 : 1600" in app_raw,
-          "the PRO PNG really exports at 2400 px")
+    check("var MAX_GRID = 200, MAX_COLORS = 48;" in app_raw,
+          "the converter is open to 200 stitches and 48 colors")
+    check("Up to 200 × 200 stitches and 48 DMC colors." in app_raw,
+          "the panel states the full limit")
+    check("var maxPx = 2400;" in app_raw,
+          "the PNG exports at 2400 px without a plan check")
+    check("S.pro" not in app_raw and "STITCH-PRO-26" not in app_raw
+          and "Unlock PRO" not in app_raw,
+          "no access code or PRO gate is left in the app")
     check("DMC Six-Strand Embroidery Floss palette: 489 colours" in app_raw,
           "the palette really holds 489 DMC threads")
-    check(PATTERN_GUMROAD in app_raw, "the trial app buys on the live Gumroad URL")
-    check('href="../index.html"' in app_raw, "the trial app links back to the hub")
+    check("function mergeSimilarColors(" in app_raw and "ciede2000(palette[a].lab, palette[b].lab)" in app_raw,
+          "similar color merge works in CIELAB with CIEDE2000")
+    check("threadStats(pal, S.fabric, 2)" in app_raw and "class=\"sk\"" in app_raw,
+          "the screen thread list shows skeins per color")
+    check("pdfTextRight(String(st.buy), cSkein" in app_raw,
+          "the PDF thread list shows the skeins to buy")
+    check(BUNDLE_GUMROAD in app_raw, "the app links the original patterns")
+    check(COFFEE in app_raw, "the app links the coffee page")
+    check("Photo conversions are great for memories." in app_raw,
+          "the app carries the conversion line under the export buttons")
+    check("var QR_MATRIX = " in app_raw and "function drawQrPdf(" in app_raw,
+          "the PDF has a scannable QR code")
+    check("MORE PATTERNS" in app_raw, "the PDF ends with a more patterns page")
+    check('href="../index.html"' in app_raw, "the converter links back to the hub")
 
     for rel, href in (("index.html", "./pattern/"),
                       ("backup/index.html", "../pattern/"),
                       ("tools/index.html", "../pattern/"),
                       ("pattern/index.html", "./"),
                       ("privacy.html", "./pattern/"),
-                      ("terms.html", "./pattern/")):
+                      ("terms.html", "./pattern/"),
+                      ("pattern/pet-photo-to-cross-stitch.html", "./"),
+                      ("pattern/wedding-photo-cross-stitch.html", "./"),
+                      ("pattern/flower-cross-stitch-pattern.html", "./")):
         doc = Doc(); doc.feed(read(rel))
         check(href in doc.links, f"top navigation links Pattern Studio: {rel}")
     hub3 = Doc(); hub3.feed(read("index.html"))
-    check("./pattern/" in hub3.links and "$19" in hub3.text,
-          "hub carries the Pattern Studio card with its price")
-    check("/pattern/" in read("sitemap.xml"), "sitemap lists /pattern/")
+    check("./pattern/" in hub3.links and "Free" in hub3.text,
+          "hub carries the Pattern Studio card as free")
+    sm = read("sitemap.xml")
+    for page in ("/pattern/", "/pattern/app.html", "/pattern/pet-photo-to-cross-stitch.html",
+                 "/pattern/wedding-photo-cross-stitch.html",
+                 "/pattern/flower-cross-stitch-pattern.html"):
+        check(page in sm, f"sitemap lists {page}")
+
+    # The three landing pages: a start button in the first screen, the app link,
+    # the renderings and DMC notes, and the subject they were written for.
+    for rel, subject in (("pattern/pet-photo-to-cross-stitch.html", "pet"),
+                         ("pattern/wedding-photo-cross-stitch.html", "wedding"),
+                         ("pattern/flower-cross-stitch-pattern.html", "flower")):
+        raw = read(rel)
+        doc = Doc(); doc.feed(raw)
+        text = doc.text.lower()
+        check('class="btn btn-primary lp-start"' in raw,
+              f"landing page has a large start button: {rel}")
+        check(raw.index("lp-start") < raw.index("</section>"),
+              f"the start button sits inside the first section: {rel}")
+        check("./app.html" in doc.links, f"landing page opens the converter: {rel}")
+        check(subject in text, f"landing page is about {subject}: {rel}")
+        for needle in ("digital rendering", "dmc", "free"):
+            check(needle in text, f"landing page notes {needle}: {rel}")
+        check(BUNDLE_GUMROAD in doc.links or COFFEE in doc.links,
+              f"landing page carries the studio links: {rel}")
 
     # 9c. The two honest notes under PrintPacker, and the file names drawn
     # into the before and after picture (SK.slugify fallback 'artwork', then
@@ -487,8 +550,8 @@ def main():
         check("Georgia" not in raw, f"no serif font reference in the page: {rel}")
     check("Georgia" not in css2, "style.css drops the serif display stack")
     hub2 = Doc(); hub2.feed(read("index.html"))
-    check(hub2.images == ["assets/before-after.png"],
-          "hub previews the before and after picture above the fold",
+    check(hub2.images == [HUB_IMAGE],
+          "hub previews the pattern example above the fold",
           ", ".join(hub2.images))
     check("compare" in read("index.html") and "compare" in backup_raw,
           "hub and backup page carry the time comparison table")
@@ -497,17 +560,24 @@ def main():
     # the helper only sends a path under event/, so a click stays anonymous.
     print()
     EVENT_PAGES = {
-        "index.html": ["go-backup", "go-tools", "go-pattern", "checker-open"],
+        "index.html": ["go-pattern", "pattern-open-app", "pattern-quiz",
+                       "promo-animal", "promo-coffee",
+                       "landing-pet", "landing-wedding", "landing-flower"],
         "backup/index.html": ["gumroad-click-second-store-beta",
                               "gumroad-click-craftshelf-starter",
                               "gumroad-click-craftshelf-full", "checker-open"],
         "tools/index.html": ["tool-open-printpacker", "tool-open-csvbridge",
                              "tool-open-qrslip", "tool-open-sizecare",
                              "tool-open-batchphoto", "gumroad-click-sellerkit-global"],
-        "pattern/index.html": ["gumroad-pattern-pro", "pattern-open-app", "pattern-quiz"],
+        "pattern/index.html": ["pattern-open-app", "pattern-quiz",
+                               "promo-animal", "promo-coffee",
+                               "landing-pet", "landing-wedding", "landing-flower"],
         "pattern/quiz.html": ["quiz-start", "quiz-complete", "quiz-to-pattern"],
         "pattern/app.html": ["pattern-generate", "pattern-pdf",
-                             "pattern-pro-click", "gumroad-pattern-pro"],
+                             "promo-animal", "promo-coffee"],
+        "pattern/pet-photo-to-cross-stitch.html": ["landing-start", "promo-animal"],
+        "pattern/wedding-photo-cross-stitch.html": ["landing-start", "promo-animal"],
+        "pattern/flower-cross-stitch-pattern.html": ["landing-start", "promo-animal"],
     }
     for rel, events in EVENT_PAGES.items():
         raw = read(rel)

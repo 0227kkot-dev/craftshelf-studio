@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>Pattern Studio — Cross-Stitch Pattern Studio</title>
-<meta name="description" content="Non-AI, pixel-accurate cross-stitch pattern converter for your own artwork. Real DMC thread matching, confetti cleanup, print-ready PDF. Runs entirely in your browser.">
+<title>Pattern Studio | Free Photo to Cross-Stitch Chart Converter</title>
+<meta name="description" content="Free cross-stitch pattern converter for your own photos. Real DMC thread matching, similar color merge, confetti cleanup, skein counts and a print-ready PDF. Runs in your browser.">
 <style>
 /* ---------------------------------------------------------------
-   Stitch Studio — Cross-Stitch Pattern Studio
+   Pattern Studio, cross-stitch pattern converter
    Single-page studio UI. Warm linen palette, thread-red accent.
    --------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -101,6 +101,7 @@ a{color:var(--accent-d)}
   transition:background .15s, border-color .15s, transform .06s;
   white-space:nowrap;color:var(--ink);
 }
+.btn{text-decoration:none}
 .btn:hover{background:#faf7f1;border-color:#c6bda9}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -273,6 +274,19 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .legend-list .nm{color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .legend-list .ct{margin-left:auto;color:var(--ink3);font-variant-numeric:tabular-nums}
 
+.legend-list .head{
+  display:grid;grid-template-columns:12px 40px minmax(0,1fr) 50px 38px;gap:6px;align-items:center;
+  font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);
+  padding:0 3px 3px;border-bottom:1px solid var(--line);
+}
+.legend-list .li{display:grid;grid-template-columns:12px 40px minmax(0,1fr) 50px 38px;gap:6px}
+.legend-list .ct,.legend-list .sk{text-align:right;font-variant-numeric:tabular-nums}
+.legend-list .sk{color:var(--ink2);font-weight:650}
+.promo{border:1px solid var(--line);background:#fbf7ee;border-radius:11px;padding:10px;display:grid;gap:7px}
+.promo p{font-size:11px;color:var(--ink2);line-height:1.45}
+.promo p b{color:var(--ink);font-size:11.5px}
+.promo .btn{justify-content:center;font-size:12px;padding:7px 9px}
+
 /* ---------- footer / legal ---------- */
 .footer{
   border-top:1px solid var(--line);background:#f7f4ec;padding:7px 16px;font-size:10.5px;color:#7b7568;
@@ -356,12 +370,11 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
       <span class="logo" aria-hidden="true">✚</span>
       <div>
         <h1>Pattern Studio</h1>
-        <p>Non-AI, pixel-accurate pattern converter for your own artwork</p>
+        <p>Pixel-accurate pattern converter for your own artwork</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <span class="badge free" id="planBadge">Free</span>
-      <button class="btn primary" id="btnUnlockTop">Unlock PRO · $19</button>
+      <span class="badge free" id="planBadge">Free, no account</span>
     </div>
   </header>
 
@@ -382,7 +395,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a photo">
             <div class="ico" aria-hidden="true">⬆</div>
             <strong>Drop a photo, or click to browse</strong>
-            <span>PNG · JPG · WEBP — processed in your browser only</span>
+            <span>PNG, JPG or WEBP. Processed in your browser only.</span>
             <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
           </div>
 
@@ -435,33 +448,39 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
         <div class="step-body">
           <div class="field">
             <div class="label"><span>Chart size</span><span class="val"><b id="gridWVal">60</b> × <b id="gridHVal">60</b> stitches</span></div>
-            <input type="range" id="gridRange" min="16" max="80" step="1" value="60" aria-label="Chart width">
+            <input type="range" id="gridRange" min="16" max="200" step="1" value="60" aria-label="Chart width">
             <div class="two">
-              <input class="num" id="gridW" type="number" min="8" max="80" step="1" value="60" aria-label="Width in stitches">
-              <input class="num" id="gridH" type="number" min="8" max="80" step="1" value="60" aria-label="Height in stitches">
+              <input class="num" id="gridW" type="number" min="8" max="200" step="1" value="60" aria-label="Width in stitches">
+              <input class="num" id="gridH" type="number" min="8" max="200" step="1" value="60" aria-label="Height in stitches">
             </div>
           </div>
 
           <div class="field">
-            <div class="label"><span>Thread colors</span><span class="val"><b id="kVal">16</b> / <span id="kMax">16</span></span></div>
-            <input type="range" id="kRange" min="2" max="16" step="1" value="16" aria-label="Number of thread colors">
-            <p class="sub" id="limitNote">Free plan: up to 80 × 80 stitches and 16 DMC colors.</p>
+            <div class="label"><span>Thread colors</span><span class="val"><b id="kVal">16</b> / <span id="kMax">48</span></span></div>
+            <input type="range" id="kRange" min="2" max="48" step="1" value="16" aria-label="Number of thread colors">
+            <p class="sub" id="limitNote">Up to 200 × 200 stitches and 48 DMC colors. No account, no payment.</p>
           </div>
 
           <div class="field">
             <div class="label"><span>Confetti cleanup</span><span class="val">≤ <b id="confettiVal">1</b> stitch</span></div>
             <input type="range" id="confetti" min="0" max="5" step="1" value="1" aria-label="Confetti cleanup threshold">
-            <p class="sub">Isolated single stitches are merged into the surrounding thread — keeps the chart stitchable.</p>
+            <p class="sub">Isolated single stitches are merged into the surrounding thread, which keeps the chart stitchable.</p>
           </div>
 
           <div class="field">
-            <div class="label"><span>Fabric (Aida)</span><span class="val" id="fabricSize">—</span></div>
+            <div class="label"><span>Similar color merge</span><span class="val">Delta-E <b id="mergeVal">3.0</b></span></div>
+            <input type="range" id="merge" min="0" max="6" step="0.5" value="3" aria-label="Similar color merge threshold">
+            <p class="sub">Threads closer than this in CIELAB are merged into the more used one. At 0 every color stays separate.</p>
+          </div>
+
+          <div class="field">
+            <div class="label"><span>Fabric (Aida)</span><span class="val" id="fabricSize">-</span></div>
             <select class="num" id="fabric" aria-label="Fabric count">
               <option value="14">14 count Aida</option>
               <option value="16">16 count Aida</option>
               <option value="18">18 count Aida</option>
             </select>
-            <p class="sub" id="fabricHint">4.29 × 4.29 in stitched · cut 8.29 × 8.29 in (2 in border)</p>
+            <p class="sub" id="fabricHint">4.29 × 4.29 in stitched, cut 8.29 × 8.29 in (2 in border)</p>
           </div>
 
           <button class="btn primary block" id="btnGenerate" disabled>Generate pattern</button>
@@ -488,7 +507,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
           </div>
 
           <div class="field">
-            <div class="label"><span>Threads in this chart</span><span class="hint" id="usedCount">0 colors</span></div>
+            <div class="label"><span>Threads in this chart</span><span class="hint" id="usedCount">0 colors, 0 skeins</span></div>
             <div class="legend" id="legend" aria-label="Color palette"></div>
           </div>
 
@@ -513,12 +532,18 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
           </div>
         </div>
         <div class="step-body">
-          <button class="btn block" id="btnPng" type="button" disabled>Download PNG preview <span class="hint" style="font-weight:500;color:var(--ink3)">(watermarked)</span></button>
+          <button class="btn block" id="btnPng" type="button" disabled>Download PNG (2400 px)</button>
           <div class="two">
-            <button class="btn locked pro-target" id="btnPdf" type="button">Print PDF <span class="lock">🔒</span></button>
-            <button class="btn locked pro-target" id="btnKit" type="button">Listing kit <span class="lock">🔒</span></button>
+            <button class="btn" id="btnPdf" type="button">Print PDF</button>
+            <button class="btn" id="btnKit" type="button">Listing kit</button>
           </div>
-          <p class="sub" id="exportNote">PRO ($19, one time) adds the print-ready PDF chart and the listing image kit. Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.</p>
+          <div class="promo" id="promoBox">
+            <p><b>Photo conversions are great for memories. Hand-designed patterns stitch cleaner with fewer colors and no confetti.</b></p>
+            <a class="btn primary block" href="https://kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle/FIRST30" target="_blank" rel="noopener" data-gc="promo-animal">See the original animal patterns, $5.99</a>
+            <p style="margin:0;">Three ready-made animal charts. The first 30 customers can use code <b>FIRST30</b> at checkout.</p>
+            <p style="margin:0;">This tool is free and ad-free. If it saved you an evening, a $3 coffee keeps it that way. <a href="https://buymeacoffee.com/kkotthreads" target="_blank" rel="noopener" data-gc="promo-coffee">Buy me a coffee</a></p>
+          </div>
+          <p class="sub" id="exportNote">Free, no account: the print-ready PDF with the thread list, skein counts, overview map and 40 x 40 sheets, plus two listing images. Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.</p>
         </div>
       </section>
 
@@ -552,7 +577,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <div class="hero">
             <span class="kicker">For craft &amp; pattern creators</span>
             <h2>Turn a photo into a stitch chart<br>you can actually stitch</h2>
-            <p>Real DMC thread matching, confetti cleanup and a print-ready PDF — all computed in this browser tab. No upload, no AI, no server.</p>
+            <p>Real DMC thread matching, similar color merge, confetti cleanup, skein counts and a print-ready PDF, all computed in this browser tab. No upload, no account, no server.</p>
           </div>
           <div class="hero-cards" id="heroCards">
             <button class="hero-card" data-sample="dog" type="button">
@@ -574,8 +599,8 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
         <div class="tooltip" id="tooltip" hidden>
           <canvas width="44" height="44" aria-hidden="true"></canvas>
           <div>
-            <div class="tt-sym" id="ttSymbol">—</div>
-            <div class="tt-dim" id="ttPos">—</div>
+            <div class="tt-sym" id="ttSymbol">-</div>
+            <div class="tt-dim" id="ttPos">-</div>
           </div>
         </div>
 
@@ -597,7 +622,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
   </div>
 
   <footer class="footer">
-    <p><a href="../index.html">CraftShelf Studio</a>: the store setup, the browser tools and this pattern studio, in one place.</p>
+    <p><a href="../index.html">CraftShelf Studio</a>: a free cross-stitch pattern studio and ready-made charts. No account, and the photo stays on your device.</p>
     <p>DMC is a trademark of its respective owner. Independently developed, not affiliated with or endorsed by DMC. Colors on screen may differ from actual thread.</p>
     <p>You are responsible for the rights to any image you upload. Charts are standard symbol charts; Pattern Keeper compatibility is not guaranteed.</p>
     <nav class="dir-badges" aria-label="Directory listings">
@@ -626,30 +651,6 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
   </footer>
 </div>
 
-<!-- PRO modal -->
-<div class="modal" id="modal" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h3 id="modalTitle">Unlock Pattern Studio PRO</h3>
-    <p class="price">One-time payment on Gumroad · <b>$19</b> <span style="text-decoration:line-through;color:var(--ink3)">$29</span> launch price</p>
-    <ul>
-      <li>Charts up to <b>200 × 200</b> stitches and <b>48</b> DMC colors</li>
-      <li><b>Print-ready PDF</b>: cover, DMC thread shopping list, overview map, 40 × 40 zone pages with 2-stitch overlap</li>
-      <li><b>Listing image kit</b>: two 2000 px PNG images</li>
-      <li>Watermark-free PNG export</li>
-    </ul>
-    <a class="btn pro block" id="buyLink" href="https://gumroad.com" target="_blank" rel="noopener noreferrer">Buy on Gumroad · $19</a>
-    <div class="field">
-      <label for="codeInput">Already bought? Paste your unlock code</label>
-      <div class="row">
-        <input class="num grow" id="codeInput" placeholder="STITCH-PRO-26" autocomplete="off" spellcheck="false">
-        <button class="btn" id="btnRedeem" type="button">Unlock</button>
-      </div>
-    </div>
-    <p class="fine">The code is stored in this browser only. Commercial use of the charts you make is allowed; reselling the app itself is not.</p>
-    <button class="btn ghost" id="btnCloseModal" type="button">Close</button>
-  </div>
-</div>
-
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -657,7 +658,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
 'use strict';
 /* ===== 01_palette.js ===== */
 /* DMC Six-Strand Embroidery Floss palette: 489 colours.
-   Source values: craft-color-codes (makebead) DMC floss data, CC BY 4.0 —
+   Source values: craft-color-codes (makebead) DMC floss data, CC BY 4.0:
    RGB reconstructed from published integer tables and cross-checked across
    three independent sources. Colour data only; this app is not affiliated
    with DMC. Screen colours differ from dyed thread. */
@@ -709,13 +710,13 @@ function rgb2lab(r, g, b) {
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
 
-/* Euclidean distance in Lab (ΔE76) — used inside k-means, where speed matters */
+/* Euclidean distance in Lab (dE76), used inside k-means, where speed matters */
 function labDist2(a, b) {
   var dl = a[0] - b[0], da = a[1] - b[1], db = a[2] - b[2];
   return dl * dl + da * da + db * db;
 }
 
-/* CIEDE2000 — used for the final snap of a cluster centre to a DMC thread */
+/* CIEDE2000, used for the final snap of a cluster centre to a DMC thread */
 function ciede2000(lab1, lab2) {
   var L1 = lab1[0], a1 = lab1[1], b1 = lab1[2];
   var L2 = lab2[0], a2 = lab2[1], b2 = lab2[2];
@@ -1408,8 +1409,49 @@ function confettiMerge(cells, w, h, palCount, threshold) {
   return out;
 }
 
+/* ---------------- similar color merge ---------------- */
+/* Threads that sit closer than the threshold in CIELAB (CIEDE2000) are merged
+   into the more used of the two. The bigger area keeps its name, the small one
+   disappears, and the chart needs fewer skeins for the same picture. */
+function mergeSimilarColors(cells, palette, threshold) {
+  if (!(threshold > 0) || palette.length < 2) return cells;
+  var counts = new Array(palette.length);
+  for (var i0 = 0; i0 < palette.length; i0++) counts[i0] = 0;
+  for (var c0 = 0; c0 < cells.length; c0++) if (cells[c0] !== 65535) counts[cells[c0]]++;
+
+  var parent = new Array(palette.length);
+  for (var p0 = 0; p0 < palette.length; p0++) parent[p0] = p0;
+  function find(a) { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+
+  var pairs = [];
+  for (var a = 0; a < palette.length; a++) {
+    for (var b = a + 1; b < palette.length; b++) {
+      var d = ciede2000(palette[a].lab, palette[b].lab);
+      if (d <= threshold) pairs.push([d, a, b]);
+    }
+  }
+  pairs.sort(function (x, y) { return x[0] - y[0]; });
+  for (var k = 0; k < pairs.length; k++) {
+    var ia = find(pairs[k][1]), ib = find(pairs[k][2]);
+    if (ia === ib) continue;
+    if (counts[ia] >= counts[ib]) { parent[ib] = ia; counts[ia] += counts[ib]; }
+    else { parent[ia] = ib; counts[ib] += counts[ia]; }
+  }
+
+  var merged = 0;
+  for (var c1 = 0; c1 < cells.length; c1++) if (cells[c1] !== 65535 && find(cells[c1]) !== cells[c1]) merged++;
+  if (!merged) return cells;
+
+  var out = new Uint16Array(cells.length);
+  for (var c2 = 0; c2 < cells.length; c2++) {
+    var v = cells[c2];
+    out[c2] = (v === 65535) ? 65535 : find(v);
+  }
+  return out;
+}
+
 /* ---------------- full pattern build ---------------- */
-async function buildPattern(rgba, gw, gh, K, confetti, seed) {
+async function buildPattern(rgba, gw, gh, K, confetti, seed, merge) {
   var q = await quantizeAsync(rgba, gw, gh, K, seed);
   var centers = q.centers || [];
   var cells = q.cells;
@@ -1443,6 +1485,7 @@ async function buildPattern(rgba, gw, gh, K, confetti, seed) {
     out[c] = (v === 65535) ? 65535 : centerToPal[v];
   }
 
+  out = mergeSimilarColors(out, palette, merge);
   out = confettiMerge(out, gw, gh, palette.length, confetti);
 
   /* compact: drop threads that ended up unused, re-index */
@@ -1795,10 +1838,10 @@ function renderKitMockup(pat, title) {
   x.fillStyle = '#6a5f50';
   x.font = '400 34px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
   var n = pat.palette.length;
-  x.fillText((title || 'Cross-stitch chart') + '  ·  ' + pat.w + ' × ' + pat.h + ' stitches  ·  ' + n + ' DMC colors', cx, 1846);
+  x.fillText((title || 'Cross-stitch chart') + ', ' + pat.w + ' × ' + pat.h + ' stitches, ' + n + ' DMC colors', cx, 1846);
   x.font = '400 26px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
   x.fillStyle = '#8a7f6e';
-  x.fillText('Chart and thread list included in the PDF — this is a digital pattern, not the finished hoop', cx, 1900);
+  x.fillText('Chart and thread list included in the PDF. This is a digital pattern, not the finished hoop', cx, 1900);
   return c;
 }
 
@@ -1816,7 +1859,7 @@ function renderKitCard(pat, title, ct) {
   x.fillText('Pattern Studio', 110, 170);
   x.font = '400 32px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
   x.fillStyle = '#6d6355';
-  x.fillText('Digital Pattern Preview · ' + (title || 'Cross-stitch chart'), 110, 226);
+  x.fillText('Digital Pattern Preview, ' + (title || 'Cross-stitch chart'), 110, 226);
 
   /* specs row */
   var info = fabricInfo(pat.w, pat.h, ct || 14);
@@ -1861,7 +1904,7 @@ function renderKitCard(pat, title, ct) {
   x.fillStyle = '#2a241d'; x.font = '700 34px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
   x.fillText('Finished size by fabric count', 110, ty);
   x.fillStyle = '#6d6355'; x.font = '400 24px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
-  x.fillText('Stitched area · add 2 in (5 cm) on every side for framing or a hoop', 110, ty + 40);
+  x.fillText('Stitched area, add 2 in (5 cm) on every side for framing or a hoop', 110, ty + 40);
   var counts = [14, 16, 18];
   for (var k = 0; k < counts.length; k++) {
     var fi = fabricInfo(pat.w, pat.h, counts[k]);
@@ -2116,7 +2159,7 @@ async function assemblePdf(pages) {
 /* ---------- page composition ---------- */
 function pdfFooter(pageNo, pageCount, title) {
   var s = pdfLine(40, PAGE_H - 34, PAGE_W - 40, PAGE_H - 34, '#d8d2c4', 0.5);
-  s += pdfText('Pattern Studio · ' + pdfAscii(title, 'Cross-stitch pattern'), 40, PAGE_H - 24, 7.5, false, '#8a8478');
+  s += pdfText('Pattern Studio, ' + pdfAscii(title, 'Cross-stitch pattern'), 40, PAGE_H - 24, 7.5, false, '#8a8478');
   s += pdfTextRight('page ' + pageNo + ' of ' + pageCount, PAGE_W - 40, PAGE_H - 24, 7.5, false, '#8a8478');
   return s;
 }
@@ -2127,6 +2170,28 @@ var DISCLAIMER = 'DMC is a trademark of its respective owner. Independently deve
 function pdfTitle(s) {
   var a = pdfAscii(s, '');
   return /[A-Za-z]{2}/.test(a) ? a : 'Cross-stitch pattern';
+}
+
+/* ---------- more patterns ---------- */
+/* QR code for the free converter. The matrix is a version 4 code (33 x 33
+   modules, error correction M) for
+   https://0227kkot-dev.github.io/craftshelf-studio/pattern/
+   It is drawn as filled squares, so the PDF needs no extra image. */
+var QR_MATRIX = '111111101111001001100110001111111/100000101011100010011010001000001/101110101011000110101101101011101/101110100100100101010101001011101/101110101110111101110000001011101/100000100001111000000111101000001/111111101010101010101010101111111/000000000001110000010010000000000/100111111000000111010000110010111/000000001010001100111011000011100/101100101111001101001111011011111/011000011100101101011010010100101/111010110100111010010001001100011/001001001101010011000101010100100/001010100000001010111000001111100/110110001010000100001001110001101/111100111010111000000011001111000/100001000000111111011100111010111/110111100101001110110111100101101/110101000011000100110011111011100/110101101100100111010000000101010/101011010010000010110011000111100/101011110101100101001111001011011/101110000011111011100011000010110/110101100000100110011010111110010/000000001010011111100101100010110/111111101010110101010001101010100/100000101101111000100000100011110/101110101011010100100001111110010/101110101110001010111111000100111/101110100101010101110101100111111/100000100001111110100010001111111/111111101100010001000000111111000';
+
+function drawQrPdf(x, yTop, size) {
+  var rows = QR_MATRIX.split('/'), n = rows.length, quiet = 4;
+  var cell = size / (n + quiet * 2);
+  var s = pdfRect(x, yTop, size, size, '#ffffff', null);
+  for (var r = 0; r < n; r++) {
+    var row = rows[r];
+    for (var c = 0; c < n; c++) {
+      if (row.charAt(c) === '1') {
+        s += pdfRect(x + (c + quiet) * cell, yTop + (r + quiet) * cell, cell + 0.15, cell + 0.15, '#000000', null);
+      }
+    }
+  }
+  return s;
 }
 
 async function buildPatternPdf(pat, opts) {
@@ -2141,7 +2206,7 @@ async function buildPatternPdf(pat, opts) {
   var zonesX = Math.ceil(pat.w / 40), zonesY = Math.ceil(pat.h / 40);
   var listPerPage = 30;
   var listPages = Math.ceil(pat.palette.length / listPerPage) || 1;
-  var totalPages = 1 + listPages + 1 + zonesX * zonesY;
+  var totalPages = 1 + listPages + 1 + zonesX * zonesY + 1;
 
   var pages = [];
   var pageNo = 0;
@@ -2153,7 +2218,7 @@ async function buildPatternPdf(pat, opts) {
   cover += pdfText('PATTERN STUDIO', 40, 44, 11, true, '#f7e6dd');
   cover += pdfText('Cross-Stitch Pattern', 40, 78, 26, true, '#fffaf5');
   cover += pdfText(title.substr(0, 58), 40, 146, 15, true, '#2a241d');
-  cover += pdfText('Chart ' + pat.w + ' x ' + pat.h + ' stitches  ·  ' + pat.palette.length + ' DMC colors  ·  ' +
+  cover += pdfText('Chart ' + pat.w + ' x ' + pat.h + ' stitches, ' + pat.palette.length + ' DMC colors, ' +
     totalStitches.toLocaleString('en-US') + ' stitches total', 40, 168, 9, false, '#6d6355');
 
   /* preview image */
@@ -2198,7 +2263,7 @@ async function buildPatternPdf(pat, opts) {
     ops += pdfRect(0, 0, PAGE_W, 74, '#f7f4ec', null);
     ops += pdfText('DMC Thread List', 40, 34, 16, true, '#2a241d');
     ops += pdfText((lp === 0 ? 'All threads used in this chart' : 'Continued') +
-      '  ·  ' + ct + ' count Aida  ·  ' + strands + ' strands  ·  +20% waste allowance', 40, 52, 8, false, '#6d6355');
+      ', ' + ct + ' count Aida, ' + strands + ' strands, +20% waste allowance', 40, 52, 8, false, '#6d6355');
     ops += pdfTextRight('Sheet ' + (lp + 1) + '/' + listPages, PAGE_W - 40, 34, 8, false, '#8a8478');
 
     var top = 92;
@@ -2231,13 +2296,13 @@ async function buildPatternPdf(pat, opts) {
       var ny = PAGE_H - 170;
       ops += pdfRect(40, ny, PAGE_W - 80, 96, '#f7f4ec', '#e4ded2', 0.6);
       ops += pdfText('How the estimates are calculated', 50, ny + 16, 8, true, '#4d453a');
-      ops += pdfText('· ' + strands + ' strands on ' + ct + ' count Aida: ' + N(round2(2 * Math.SQRT2 * 2.54 / ct)) +
+      ops += pdfText(strands + ' strands on ' + ct + ' count Aida: ' + N(round2(2 * Math.SQRT2 * 2.54 / ct)) +
         ' cm per front X plus ' + N(round2(2.0 * 2.54 / ct)) + ' cm for the back of each stitch.', 50, ny + 30, 7.5, false, '#5f584c');
-      ops += pdfText('· 20% waste allowance added. One 8 m 6-strand skein split into ' + strands + ' strands gives ' +
+      ops += pdfText('20% waste allowance added. One 8 m 6-strand skein split into ' + strands + ' strands gives ' +
         N(800 * (6 / strands)) + ' cm of working thread; buy the SKEINS column.', 50, ny + 42, 7.5, false, '#5f584c');
-      ops += pdfText('· Total stitches: ' + totalStitches.toLocaleString('en-US') + '  ·  Fabric to cut: ' +
+      ops += pdfText('Total stitches: ' + totalStitches.toLocaleString('en-US') + ', Fabric to cut: ' +
         N(round2(fi.width)) + ' x ' + N(round2(fi.height)) + ' in (with a 2 in border).', 50, ny + 54, 7.5, false, '#5f584c');
-      ops += pdfText('· Colors are matched perceptually (CIELAB, dE2000) to a 489-colour DMC table. Always check against a real thread card.', 50, ny + 66, 7.5, false, '#5f584c');
+      ops += pdfText('Colors are matched perceptually (CIELAB, dE2000) to a 489-colour DMC table. Always check against a real thread card.', 50, ny + 66, 7.5, false, '#5f584c');
     }
     ops += pdfFooter(pageNo, totalPages, title);
     pages.push({ ops: ops, images: [] });
@@ -2247,7 +2312,7 @@ async function buildPatternPdf(pat, opts) {
   pageNo++;
   var ov = '';
   ov += pdfText('Overview map', 40, 44, 16, true, '#2a241d');
-  ov += pdfText('Every 40 x 40 sheet at a glance  ·  cells are not readable at this size, use the sheets that follow', 40, 60, 8, false, '#6d6355');
+  ov += pdfText('Every 40 x 40 sheet at a glance, cells are not readable at this size, use the sheets that follow', 40, 60, 8, false, '#6d6355');
   var mapTop = 90, mapMaxW = PAGE_W - 120, mapMaxH = PAGE_H - 220;
   var mcell = Math.min(mapMaxW / pat.w, mapMaxH / pat.h);
   var mapW = pat.w * mcell, mapH = pat.h * mcell;
@@ -2291,6 +2356,38 @@ async function buildPatternPdf(pat, opts) {
     }
   }
 
+
+  /* ---------- more patterns ---------- */
+  pageNo++;
+  var mo = '';
+  mo += pdfRect(0, 0, PAGE_W, 74, '#a94f30', null);
+  mo += pdfText('MORE PATTERNS', 40, 34, 16, true, '#fffaf5');
+  mo += pdfText('Ready-made charts from the same studio', 40, 52, 9, false, '#f7e6dd');
+
+  mo += pdfText('Original animal patterns, 5.99 USD', 40, 118, 15, true, '#2a241d');
+  mo += pdfText('Three hand-designed animal charts. Fewer colors and no confetti, so they stitch faster', 40, 142, 9.5, false, '#5f584c');
+  mo += pdfText('than a photo conversion, and the back of the work stays tidy.', 40, 158, 9.5, false, '#5f584c');
+  mo += pdfRect(40, 182, PAGE_W - 80, 62, '#f7f4ec', '#e4ded2', 0.6);
+  mo += pdfText('kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle', 52, 204, 9.5, true, '#2a241d');
+  mo += pdfText('The first 30 customers can use code FIRST30 at checkout.', 52, 222, 9, false, '#5f584c');
+
+  mo += pdfText('Free chart converter', 40, 296, 15, true, '#2a241d');
+  mo += pdfText('0227kkot-dev.github.io/craftshelf-studio/pattern/', 40, 320, 9.5, true, '#2a241d');
+  mo += pdfText('Turn your own photo into a chart like this one. It runs in the browser, with no', 40, 338, 9, false, '#5f584c');
+  mo += pdfText('account, and the photo never leaves the device. Scan the code with a phone.', 40, 354, 9, false, '#5f584c');
+  mo += drawQrPdf(356, 276, 180);
+
+  mo += pdfText('Every export on the site is free: the PNG at 2400 px, this print-ready PDF and the two listing images.', 40, 500, 9, false, '#5f584c');
+  mo += pdfLine(40, 534, PAGE_W - 40, 534, '#e4ded2', 0.6);
+  mo += pdfText('This tool is free and ad-free. If it saved you an evening, a 3 USD coffee keeps it that way.', 40, 558, 9, false, '#5f584c');
+  mo += pdfText('buymeacoffee.com/kkotthreads', 40, 576, 9.5, true, '#a94f30');
+  mo += pdfText('A question about a chart? Write to paperkit615@gmail.com.', 40, 626, 9, false, '#5f584c');
+
+  mo += pdfText(DISCLAIMER.substr(0, 108), 40, PAGE_H - 56, 6.5, false, '#8a8478');
+  mo += pdfText(DISCLAIMER.substr(108), 40, PAGE_H - 46, 6.5, false, '#8a8478');
+  mo += pdfFooter(pageNo, totalPages, title);
+  pages.push({ ops: mo, images: [] });
+
   return await assemblePdf(pages);
 }
 
@@ -2309,8 +2406,8 @@ function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
   var label = 'R' + (rz + 1) + '-C' + (cz + 1);
   var s = '';
   s += pdfText('Chart sheet ' + label, 40, 40, 15, true, '#2a241d');
-  s += pdfText('Rows ' + (y0 + 1) + '-' + y1 + '  ·  Columns ' + (x0 + 1) + '-' + x1 +
-    '  ·  ' + (x1 - x0) + ' x ' + (y1 - y0) + ' stitches  ·  2-stitch overlap shaded', 40, 56, 8, false, '#6d6355');
+  s += pdfText('Rows ' + (y0 + 1) + '-' + y1 + ', Columns ' + (x0 + 1) + '-' + x1 +
+    ', ' + (x1 - x0) + ' x ' + (y1 - y0) + ' stitches, 2-stitch overlap shaded', 40, 56, 8, false, '#6d6355');
   s += pdfTextRight('Sheet ' + pageNo + ' of ' + totalPages, PAGE_W - 40, 40, 8, false, '#8a8478');
 
   var gridTop = 108;
@@ -2397,7 +2494,7 @@ function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
   /* key */
   var ky = gridTop + gh + 34;
   s += pdfRect(40, ky, PAGE_W - 80, 40, '#f7f4ec', '#e4ded2', 0.5);
-  s += pdfText('Grey cells along the edge repeat the neighbouring sheet — stitch them once.', 48, ky + 15, 7.5, false, '#4d453a');
+  s += pdfText('Grey cells along the edge repeat the neighbouring sheet, so stitch them once.', 48, ky + 15, 7.5, false, '#4d453a');
   s += pdfText('Heavy lines every 10 stitches. Numbers run along the top and left of the sheet.', 48, ky + 28, 7.5, false, '#4d453a');
   s += pdfFooter(pageNo, totalPages, title);
   return s;
@@ -2407,10 +2504,9 @@ function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
 /* ------------------------------------------------------------------
    UI: state, wiring, rendering loop, editing, project files, export.
    ------------------------------------------------------------------ */
-var FREE_MAX_GRID = 80, FREE_MAX_COLORS = 16, PRO_MAX_GRID = 200, PRO_MAX_COLORS = 48;
-var UNLOCK_CODE = 'STITCH-PRO-26';
-var GUMROAD_URL = 'https://kkotthreads.gumroad.com/l/cross-stitch-studio';   /* live product page */
-var LS_PRO = 'stitchstudio.pro.v1';
+var MAX_GRID = 200, MAX_COLORS = 48;
+var BUNDLE_URL = 'https://kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle/FIRST30';
+var SUPPORT_URL = 'https://buymeacoffee.com/kkotthreads';
 var NOTE_ASSUMPTION = ' Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.';
 var LS_AUTO = 'stitchstudio.autosave.v1';
 
@@ -2425,7 +2521,7 @@ var $ = function (sel) { return document.querySelector(sel); };
 var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
 var S = {
-  pro: false,
+  merge: 3,
   srcCanvas: null,      /* full uploaded/sample image */
   imgCanvas: null,      /* cropped working canvas */
   imgName: '',
@@ -2448,8 +2544,8 @@ var S = {
 var canvas, ctx, tooltipEl, ttCanvas, ttCtx;
 
 /* ---------------- small utilities ---------------- */
-function maxGrid() { return S.pro ? PRO_MAX_GRID : FREE_MAX_GRID; }
-function maxColors() { return S.pro ? PRO_MAX_COLORS : FREE_MAX_COLORS; }
+function maxGrid() { return MAX_GRID; }
+function maxColors() { return MAX_COLORS; }
 function ratioOf(aspect) {
   if (aspect === '1:1') return 1;
   if (aspect === '3:4') return 3 / 4;
@@ -2500,7 +2596,7 @@ function fitView() {
 }
 
 function updateZoomLabel() {
-  if (!S.pattern) { $('#zoomPct').textContent = '—'; return; }
+  if (!S.pattern) { $('#zoomPct').textContent = '-'; return; }
   $('#zoomPct').textContent = Math.round(S.cell / 8 * 100) + '%';
 }
 
@@ -2611,7 +2707,7 @@ function drawSplit(ctx2, pat, g) {
 function updateStatus() {
   var l = $('#statusLeft'), r = $('#statusRight');
   if (S.imgName) {
-    l.textContent = S.imgName + (S.pattern ? ' · ' + S.pattern.w + '×' + S.pattern.h + ' stitches' : '');
+    l.textContent = S.imgName + (S.pattern ? ', ' + S.pattern.w + '×' + S.pattern.h + ' stitches' : '');
   } else if (S.pattern) {
     l.textContent = S.pattern.w + '×' + S.pattern.h + ' stitches (restored project)';
   } else {
@@ -2619,7 +2715,7 @@ function updateStatus() {
   }
   if (S.pattern) {
     var n = S.pattern.palette.length;
-    r.textContent = S.pattern.w + '×' + S.pattern.h + ' · ' + n + ' thread' + (n === 1 ? '' : 's') + ' · ' + (S.pro ? 'PRO' : 'Free plan');
+    r.textContent = S.pattern.w + '×' + S.pattern.h + ', ' + n + ' thread' + (n === 1 ? '' : 's');
   } else {
     r.textContent = '';
   }
@@ -2673,7 +2769,7 @@ function updateImageMeta() {
   var el = $('#imgMeta');
   if (!S.imgCanvas) { el.innerHTML = '<b>No image yet</b>Use a sample below, or upload your own photo.'; return; }
   el.innerHTML = '<b>' + escapeHtml(S.imgName) + '</b>' +
-    S.imgCanvas.width + '×' + S.imgCanvas.height + ' px · crop ' + S.aspect.toUpperCase();
+    S.imgCanvas.width + '×' + S.imgCanvas.height + ' px, crop ' + S.aspect.toUpperCase();
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
@@ -2694,7 +2790,7 @@ function loadFile(file) {
     c.getContext('2d').drawImage(img, 0, 0);
     URL.revokeObjectURL(url);
     setSourceCanvas(c, file.name.replace(/\.[^.]+$/, ''));
-    toast('Image loaded — press Generate pattern');
+    toast('Image loaded. Press Generate pattern.');
   };
   img.onerror = function () { URL.revokeObjectURL(url); toast('That file could not be read.', true); };
   img.src = url;
@@ -2760,7 +2856,7 @@ async function generate() {
     var K = clamp(Math.round(S.K), 2, maxColors());
     var rgba = cellAverages(S.imgCanvas, gw, gh);
     setProgress(0.4);
-    var res = await buildPattern(rgba, gw, gh, K, S.confetti, 20261202);
+    var res = await buildPattern(rgba, gw, gh, K, S.confetti, 20261202, S.merge);
     setProgress(0.92);
     S.pattern = res;
     S.stale = false;
@@ -2774,7 +2870,7 @@ async function generate() {
     saveAutosave();
     if (manualGenerate) { manualGenerate = false; track('pattern-generate'); }
     var dt = Math.round(performance.now() - t0);
-    toast(gw + '×' + gh + ' · ' + res.palette.length + ' colors · ' + dt + ' ms');
+    toast(gw + '×' + gh + ', ' + res.palette.length + ' colors, ' + dt + ' ms');
   } catch (err) {
     console.error(err);
     toast('Pattern generation failed: ' + (err && err.message ? err.message : err), true);
@@ -2790,17 +2886,29 @@ function renderLegend() {
   var box = $('#legend'), list = $('#legendList');
   box.innerHTML = ''; list.innerHTML = '';
   if (!S.pattern) {
-    $('#usedCount').textContent = '0 colors';
+    $('#usedCount').textContent = '0 colors, 0 skeins';
     return;
   }
   var pal = S.pattern.palette;
-  $('#usedCount').textContent = pal.length + ' colors';
+  var stats = threadStats(pal, S.fabric, 2);
+  var totalSkeins = 0;
+  for (var s0 = 0; s0 < stats.length; s0++) totalSkeins += stats[s0].buy;
+  $('#usedCount').textContent = pal.length + (pal.length === 1 ? ' color, ' : ' colors, ') +
+    totalSkeins + (totalSkeins === 1 ? ' skein' : ' skeins');
+
+  var head = document.createElement('div');
+  head.className = 'head';
+  head.innerHTML = '<span></span><span>DMC</span><span>Thread</span><span>Stitch</span><span>Skein</span>';
+  list.appendChild(head);
+
   pal.forEach(function (p, i) {
+    var sk = stats[i].buy;
+    var skLabel = sk + (sk === 1 ? ' skein' : ' skeins');
     var sw = document.createElement('button');
     sw.className = 'swatch';
     sw.style.background = p.hex;
     sw.type = 'button';
-    sw.title = 'DMC ' + p.code + ' · ' + p.name + ' · ' + p.count + ' stitches';
+    sw.title = 'DMC ' + p.code + ', ' + p.name + ', ' + p.count + ' stitches, buy ' + skLabel;
     sw.setAttribute('aria-pressed', String(i === S.brush && S.tool === 'brush'));
     sw.dataset.idx = i;
     sw.onclick = function () { selectBrush(i); };
@@ -2809,10 +2917,12 @@ function renderLegend() {
     var li = document.createElement('div');
     li.className = 'li';
     li.dataset.idx = i;
+    li.title = 'DMC ' + p.code + ', ' + p.name + ', buy ' + skLabel;
     li.innerHTML = '<span class="chip" style="background:' + p.hex + '"></span>' +
       '<span class="code">' + escapeHtml(p.code) + '</span>' +
       '<span class="nm">' + escapeHtml(p.name) + '</span>' +
-      '<span class="ct">' + p.count.toLocaleString('en-US') + '</span>';
+      '<span class="ct">' + p.count.toLocaleString('en-US') + '</span>' +
+      '<span class="sk">' + sk + '</span>';
     li.onclick = function () { selectBrush(i); };
     list.appendChild(li);
   });
@@ -2960,7 +3070,7 @@ function onPointerDown(e) {
       var v = S.pattern.cells[c2.i];
       if (v !== 65535) {
         S.brush = v;
-        toast('Picked DMC ' + S.pattern.palette[v].code + ' · ' + S.pattern.palette[v].name);
+        toast('Picked DMC ' + S.pattern.palette[v].code + ', ' + S.pattern.palette[v].name);
         selectBrush(v);
       }
     }
@@ -3035,8 +3145,8 @@ function setTooltip(e, c, idx) {
   var tt = tooltipEl;
   if (!c) { tt.hidden = true; return; }
   var p = (idx !== 65535 && S.pattern.palette[idx]) ? S.pattern.palette[idx] : null;
-  $('#ttSymbol').textContent = p ? ('DMC ' + p.code + ' · ' + p.name) : 'Empty stitch';
-  $('#ttPos').textContent = 'Column ' + (c.x + 1) + ' · Row ' + (c.y + 1) + (p ? ' · ' + p.count.toLocaleString('en-US') + ' st' : '');
+  $('#ttSymbol').textContent = p ? ('DMC ' + p.code + ', ' + p.name) : 'Empty stitch';
+  $('#ttPos').textContent = 'Column ' + (c.x + 1) + ', Row ' + (c.y + 1) + (p ? ', ' + p.count.toLocaleString('en-US') + ' st' : '');
   tt.hidden = false;
   var x = e.clientX - r.left + 16, y = e.clientY - r.top + 16;
   if (x + tt.offsetWidth > r.width - 8) x = r.width - tt.offsetWidth - 8;
@@ -3139,11 +3249,6 @@ function loadJsonFile(file) {
   fr.onload = function () {
     try {
       var obj = JSON.parse(fr.result);
-      if (!S.pro && (obj.w > FREE_MAX_GRID || obj.h > FREE_MAX_GRID || (obj.palette && obj.palette.length > FREE_MAX_COLORS))) {
-        openModal();
-        toast('This project is above the free limits — unlock PRO to open it.', true);
-        return;
-      }
       applyProject(obj);
       toast('Project loaded');
     } catch (e) {
@@ -3158,16 +3263,15 @@ function saveAutosave() {
   try {
     localStorage.setItem(LS_AUTO, JSON.stringify(projectObject()));
     var t = new Date();
-    $('#autosaveNote').textContent = 'Autosaved in this browser · ' +
+    $('#autosaveNote').textContent = 'Autosaved in this browser, ' +
       String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-  } catch (e) { /* quota — ignore */ }
+  } catch (e) { /* quota, ignore */ }
 }
 function restoreAutosave() {
   var raw = readStore(LS_AUTO);
   if (!raw) return false;
   try {
     var obj = JSON.parse(raw);
-    if (!S.pro && (obj.w > FREE_MAX_GRID || obj.h > FREE_MAX_GRID || (obj.palette && obj.palette.length > FREE_MAX_COLORS))) return false;
     applyProject(obj);
     $('#autosaveNote').textContent = 'Restored the last session from this browser.';
     return true;
@@ -3194,25 +3298,15 @@ function canvasToBlob(cv) {
 async function exportPng() {
   if (!S.pattern) { toast('Generate a pattern first.'); return; }
   var pat = S.pattern;
-  var maxPx = S.pro ? 2400 : 1600;
+  var maxPx = 2400;
   var cell = Math.max(6, Math.floor(maxPx / Math.max(pat.w, pat.h)));
   var cv = renderChartCanvas(pat, { mode: S.view === 'symbol' ? 'symbol' : 'texture', cell: cell, pad: cell });
-  if (!S.pro) {
-    var x = cv.getContext('2d');
-    drawWatermark(x, cv.width, cv.height, 'PREVIEW');
-    x.fillStyle = 'rgba(255,255,255,.92)';
-    x.fillRect(0, cv.height - 34, cv.width, 34);
-    x.fillStyle = '#3b342c';
-    x.font = '600 15px -apple-system, Segoe UI, Roboto, Arial, "DejaVu Sans", sans-serif';
-    x.fillText('Pattern Studio preview · PRO for the print-ready chart', 12, cv.height - 12);
-  }
   var blob = await canvasToBlob(cv);
-  downloadBlob(blob, safeName(S.imgName) + (S.pro ? '-chart.png' : '-preview.png'));
-  toast(S.pro ? 'PNG exported (2000 px class)' : 'Preview PNG exported with watermark');
+  downloadBlob(blob, safeName(S.imgName) + '-chart.png');
+  toast('PNG exported at 2400 px');
 }
 
 async function exportPdf() {
-  if (!S.pro) { openModal(); return; }
   if (!S.pattern) { toast('Generate a pattern first.'); return; }
   if (S.busy) return;
   S.busy = true;
@@ -3243,7 +3337,7 @@ async function exportPdf() {
     });
     setProgress(0.95);
     downloadBlob(new Blob([bytes], { type: 'application/pdf' }), safeName(S.imgName) + '-chart.pdf');
-    toast('PDF exported · ' + (bytes.length / 1024 / 1024).toFixed(2) + ' MB');
+    toast('PDF exported, ' + (bytes.length / 1024 / 1024).toFixed(2) + ' MB');
   } catch (e) {
     console.error(e);
     toast('PDF export failed: ' + (e.message || e), true);
@@ -3254,7 +3348,6 @@ async function exportPdf() {
 }
 
 async function exportKit() {
-  if (!S.pro) { openModal(); return; }
   if (!S.pattern) { toast('Generate a pattern first.'); return; }
   showProgress('Rendering listing images…');
   try {
@@ -3272,72 +3365,27 @@ async function exportKit() {
   }
 }
 
-/* ---------------- PRO ---------------- */
+/* ---------------- free tool ---------------- */
 function updatePlanUI() {
-  var badge = $('#planBadge');
-  if (S.pro) {
-    badge.textContent = 'PRO';
-    badge.className = 'badge pro';
-    $('#btnUnlockTop').textContent = 'PRO active';
-    $('#btnUnlockTop').disabled = true;
-    $('#btnUnlockTop').classList.remove('primary');
-    $('#btnUnlockTop').classList.add('pro');
-    $('#exportNote').textContent = 'PRO is active. PDF: cover, thread list, overview map, 40 × 40 sheets. Put a real stitched photo first — these two images are supporting shots.' + NOTE_ASSUMPTION;
-  } else {
-    badge.textContent = 'Free';
-    badge.className = 'badge free';
-    $('#btnUnlockTop').textContent = 'Unlock PRO · $19';
-    $('#btnUnlockTop').disabled = false;
-    $('#btnUnlockTop').classList.add('primary');
-    $('#exportNote').textContent = 'PRO ($19, one time) adds the print-ready PDF chart and the listing image kit.' + NOTE_ASSUMPTION;
-  }
   var mx = maxGrid(), mc = maxColors();
   $('#kMax').textContent = mc;
   $('#kRange').max = mc;
   $('#gridRange').max = mx;
   $('#gridW').max = mx; $('#gridH').max = mx;
-  if (S.K > mc) { S.K = mc; $('#kRange').value = mc; $('#kVal').textContent = mc; }
+  if (S.K > mc) { S.K = mc; }
   if (S.gw > mx) { S.gw = mx; }
   if (S.gh > mx) { S.gh = mx; }
   $('#gridW').value = S.gw; $('#gridH').value = S.gh;
   $('#gridWVal').textContent = S.gw; $('#gridHVal').textContent = S.gh;
   $('#gridRange').value = S.gw;
   $('#kRange').value = S.K; $('#kVal').textContent = S.K;
-  $('#limitNote').innerHTML = S.pro
-    ? 'PRO: up to 200 × 200 stitches and 48 DMC colors.'
-    : 'Free plan: up to 80 × 80 stitches and 16 DMC colors.';
-  $('#btnPdf').classList.toggle('locked', !S.pro);
-  $('#btnKit').classList.toggle('locked', !S.pro);
-  $('#btnPdf').innerHTML = 'Print PDF ' + (S.pro ? '✓' : '<span class="lock">🔒</span>');
-  $('#btnKit').innerHTML = 'Listing kit ' + (S.pro ? '✓' : '<span class="lock">🔒</span>');
+  $('#limitNote').textContent = 'Up to 200 × 200 stitches and 48 DMC colors. No account, no payment.';
   updateFabricLabel();
 }
 
-function tryUnlock(code) {
-  var norm = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (norm === 'STITCHPRO26') {
-    S.pro = true;
-    store(LS_PRO, UNLOCK_CODE);
-    updatePlanUI();
-    closeModal();
-    toast('PRO unlocked on this browser');
-    if (S.pattern) { render(); }
-    return true;
-  }
-  return false;
-}
-
-function openModal() {
-  track('pattern-pro-click');
-  $('#modal').hidden = false;
-  $('#buyLink').href = GUMROAD_URL;
-  setTimeout(function () { $('#codeInput').focus(); }, 30);
-}
-function closeModal() { $('#modal').hidden = true; }
-
 function updateExports() {
   $('#btnPng').disabled = !S.pattern;
-  if (S.pattern) $('#btnPng').textContent = S.pro ? 'Download PNG (clean, 2400 px)' : 'Download PNG preview (watermarked)';
+  if (S.pattern) $('#btnPng').textContent = 'Download PNG (2400 px)';
 }
 
 /* ---------------- controls ---------------- */
@@ -3369,9 +3417,9 @@ function updateFabricLabel() {
   var hrs = Math.max(1, Math.round((S.gw * S.gh) / 120));
   var d1 = hrs, d2 = Math.max(1, Math.ceil(hrs / 2)), d3 = Math.max(1, Math.ceil(hrs / 3));
   var hint = $('#fabricHint');
-  if (hint) hint.textContent = round2(fi.stitchedW) + ' × ' + round2(fi.stitchedH) + ' in stitched · cut ' +
-    round2(fi.width) + ' × ' + round2(fi.height) + ' in (+2 in border) · ~' + hrs + 'h total (' +
-    '1h/day: ' + d1 + 'd · 2h: ' + d2 + 'd · 3h: ' + d3 + 'd at 120/hr)';
+  if (hint) hint.textContent = round2(fi.stitchedW) + ' × ' + round2(fi.stitchedH) + ' in stitched, cut ' +
+    round2(fi.width) + ' × ' + round2(fi.height) + ' in (+2 in border), ~' + hrs + 'h total (' +
+    '1h/day: ' + d1 + 'd, 2h: ' + d2 + 'd, 3h: ' + d3 + 'd at 120/hr)';
   var t = document.querySelector('#fabric option[value="' + S.fabric + '"]');
   if (t) t.selected = true;
 }
@@ -3501,30 +3549,16 @@ function wire() {
   });
 
   $('#btnPng').addEventListener('click', exportPng);
-  $('#btnPdf').addEventListener('click', function () {
-    if (!S.pro) { openModal(); toast('The print PDF is part of PRO.'); return; }
-    exportPdf();
-  });
-  $('#btnKit').addEventListener('click', function () {
-    if (!S.pro) { openModal(); toast('The listing kit is part of PRO.'); return; }
-    exportKit();
-  });
+  $('#btnPdf').addEventListener('click', exportPdf);
+  $('#btnKit').addEventListener('click', exportKit);
 
-  $('#btnUnlockTop').addEventListener('click', function () {
-    if (!S.pro) openModal();
+  $('#merge').addEventListener('input', function () {
+    S.merge = Number(this.value);
+    $('#mergeVal').textContent = Number(this.value).toFixed(1);
   });
-  $('#buyLink').addEventListener('click', function () { track('gumroad-pattern-pro'); });
-  $('#btnCloseModal').addEventListener('click', closeModal);
-  $('#modal').addEventListener('click', function (e) { if (e.target === $('#modal')) closeModal(); });
-  $('#btnRedeem').addEventListener('click', function () {
-    if (!tryUnlock($('#codeInput').value)) toast('That code is not valid.', true);
-  });
-  $('#codeInput').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { if (!tryUnlock(this.value)) toast('That code is not valid.', true); }
-  });
+  $('#merge').addEventListener('change', function () { if (S.pattern) scheduleGenerate(60); });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
     var mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? redo : undo)(); }
   });
@@ -3539,8 +3573,7 @@ function wire() {
     render();
   });
 
-  /* restore PRO + last project */
-  S.pro = readStore(LS_PRO) === UNLOCK_CODE;
+  /* restore the last project from this browser */
   drawThumbs();
   updatePlanUI();
   setGridFromUI(60, 60, 'w');
@@ -3555,11 +3588,10 @@ function wire() {
   }, 0);
 }
 
-/* expose a small, stable surface for automated checks */
+/* expose a small, stable surface for the test page */
 window.STITCH = {
   S: S,
-  limits: { freeMax: FREE_MAX_GRID, freeColors: FREE_MAX_COLORS, proMax: PRO_MAX_GRID, proColors: PRO_MAX_COLORS },
-  code: UNLOCK_CODE,
+  limits: { max: MAX_GRID, colors: MAX_COLORS },
   generate: generate,
   loadSample: loadSample,
   setAspect: setAspect,
@@ -3567,9 +3599,8 @@ window.STITCH = {
   setTool: setTool,
   setGrid: function (w, h) { setGridFromUI(w, h, null); },
   setColors: setColorsFromUI,
-  unlock: tryUnlock,
-  openModal: openModal,
-  closeModal: closeModal,
+  setMerge: function (v) { S.merge = Number(v); $('#merge').value = S.merge; $('#mergeVal').textContent = Number(v).toFixed(1); },
+  mergeSimilarColors: mergeSimilarColors,
   exportPng: exportPng,
   exportPdf: exportPdf,
   exportKit: exportKit,
@@ -3600,17 +3631,17 @@ document.addEventListener('DOMContentLoaded', wire);
 
 })();
 </script>
-<noscript><p style="padding:24px;font:16px sans-serif">Pattern Studio needs JavaScript. Everything runs locally in the browser — nothing is uploaded.</p></noscript>
+<noscript><p style="padding:24px;font:16px sans-serif">Pattern Studio needs JavaScript. Everything runs locally in the browser, and nothing is uploaded.</p></noscript>
 <script>
-/* GoatCounter action events for the app: generate, print PDF, the PRO modal
-   and the Gumroad button. The photo, the chart and the access code never leave
+/* GoatCounter action events for the app: a finished generate, a print PDF and
+   the two links at the bottom of the panel. The photo and the chart never leave
    the tab; only the event path and its title are sent. */
 (function () {
   var TITLES = {
     'pattern-generate': 'Pattern generated',
     'pattern-pdf': 'Print PDF exported',
-    'pattern-pro-click': 'PRO modal opened',
-    'gumroad-pattern-pro': 'Gumroad Pattern Studio 19'
+    'promo-animal': 'Original animal patterns open',
+    'promo-coffee': 'Coffee page open'
   };
   var pending = [];
   function ready() { return window.goatcounter && typeof window.goatcounter.count === 'function'; }
@@ -3632,6 +3663,14 @@ document.addEventListener('DOMContentLoaded', wire);
   document.addEventListener('visibilitychange', flush);
   setTimeout(flush, 1500);
   setTimeout(flush, 4000);
+  var links = document.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    (function (a) {
+      var name = a.getAttribute('data-gc');
+      if (!name) return;
+      a.addEventListener('click', function () { send(name); });
+    })(links[i]);
+  }
 })();
 </script>
 <script data-goatcounter="https://craftshelf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
