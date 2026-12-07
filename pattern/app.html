@@ -374,7 +374,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
       </div>
     </div>
     <div class="topbar-actions">
-      <span class="badge free" id="planBadge">Free, no account</span>
+      <span class="badge free" id="planBadge">Free up to 150 x 150</span>
     </div>
   </header>
 
@@ -458,7 +458,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <div class="field">
             <div class="label"><span>Thread colors</span><span class="val"><b id="kVal">16</b> / <span id="kMax">48</span></span></div>
             <input type="range" id="kRange" min="2" max="48" step="1" value="16" aria-label="Number of thread colors">
-            <p class="sub" id="limitNote">Up to 200 × 200 stitches and 48 DMC colors. No account, no payment.</p>
+            <p class="sub" id="limitNote">Free up to 150x150. Large-format PDF: one-time $4, yours forever. Up to 200 × 200 stitches and 48 DMC colors.</p>
           </div>
 
           <div class="field">
@@ -537,13 +537,13 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
             <button class="btn" id="btnPdf" type="button">Print PDF</button>
             <button class="btn" id="btnKit" type="button">Listing kit</button>
           </div>
+          <p class="sub" id="pdfGate" hidden></p>
           <div class="promo" id="promoBox">
-            <p><b>Photo conversions are great for memories. Hand-designed patterns stitch cleaner with fewer colors and no confetti.</b></p>
-            <a class="btn primary block" href="https://kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle/FIRST30" target="_blank" rel="noopener" data-gc="promo-animal">See the original animal patterns, $5.99</a>
-            <p style="margin:0;">Three ready-made animal charts. The first 30 customers can use code <b>FIRST30</b> at checkout.</p>
-            <p style="margin:0;">This tool is free and ad-free. If it saved you an evening, a $3 coffee keeps it that way. <a href="https://buymeacoffee.com/kkotthreads" target="_blank" rel="noopener" data-gc="promo-coffee">Buy me a coffee</a></p>
+            <p style="margin:0;"><b>This tool is free and ad-free.</b> If it saved you an evening, a $3 coffee keeps it that way.</p>
+            <a class="btn primary block" href="https://buymeacoffee.com/kkotthreads" target="_blank" rel="noopener" data-gc="promo-coffee">Buy me a coffee</a>
+            <p style="margin:0;">Done with this chart? <a href="#" id="btnAnother">Convert another photo</a></p>
           </div>
-          <p class="sub" id="exportNote">Free, no account: the print-ready PDF with the thread list, skein counts, overview map and 40 x 40 sheets, plus two listing images. Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.</p>
+          <p class="sub" id="exportNote">Free, no account: the PNG at 2400 px and every edit tool work at any size. The print-ready PDF with the thread list, skein counts, overview map and 40 x 40 sheets is free up to 150x150 stitches; a larger chart takes a one-time $4 license. Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.</p>
         </div>
       </section>
 
@@ -622,7 +622,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
   </div>
 
   <footer class="footer">
-    <p><a href="../index.html">CraftShelf Studio</a>: a free cross-stitch pattern studio and ready-made charts. No account, and the photo stays on your device.</p>
+    <p><a href="../index.html">CraftShelf Studio</a>: a free cross-stitch pattern studio for people who stitch. No account, and the photo stays on your device.</p>
     <p>DMC is a trademark of its respective owner. Independently developed, not affiliated with or endorsed by DMC. Colors on screen may differ from actual thread.</p>
     <p>You are responsible for the rights to any image you upload. Charts are standard symbol charts; Pattern Keeper compatibility is not guaranteed.</p>
     <nav class="dir-badges" aria-label="Directory listings">
@@ -652,6 +652,29 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
 </div>
 
 <div class="toast" id="toast" hidden></div>
+
+<div class="modal" id="proModal" hidden role="dialog" aria-modal="true" aria-labelledby="proTitle">
+  <div class="sheet">
+    <div>
+      <h3 id="proTitle">Large-format print PDF</h3>
+      <p class="price">One-time <b>$4</b>, yours forever.</p>
+    </div>
+    <ul>
+      <li>The print-ready PDF for this chart, <span id="proSize">large format</span>.</li>
+      <li>One key covers every large chart in this browser.</li>
+      <li>No subscription and no account.</li>
+    </ul>
+    <a class="btn primary block" id="proBuy" href="https://kkotthreads.gumroad.com/l/cross-stitch-studio" target="_blank" rel="noopener" data-gc="pro-buy-click">Buy the $4 license on Gumroad</a>
+    <label class="label" for="proKey" style="margin-top:2px;"><span>Already bought it? Paste the license key</span><span class="hint">from the Gumroad receipt</span></label>
+    <input class="num" id="proKey" type="text" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" style="width:100%;text-align:left;">
+    <p class="sub" id="proMsg" hidden style="margin:0;"></p>
+    <div class="two">
+      <button class="btn" id="proVerify" type="button">Unlock this browser</button>
+      <button class="btn" id="proClose" type="button">Not now</button>
+    </div>
+    <p class="fine">The key is checked with Gumroad and kept in this browser only. Nothing else is stored.</p>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -2357,31 +2380,27 @@ async function buildPatternPdf(pat, opts) {
   }
 
 
-  /* ---------- more patterns ---------- */
+  /* ---------- back page: the free tool and the coffee link ---------- */
   pageNo++;
   var mo = '';
-  mo += pdfRect(0, 0, PAGE_W, 74, '#a94f30', null);
-  mo += pdfText('MORE PATTERNS', 40, 34, 16, true, '#fffaf5');
-  mo += pdfText('Ready-made charts from the same studio', 40, 52, 9, false, '#f7e6dd');
+  mo += pdfRect(0, 0, PAGE_W, 96, '#a94f30', null);
+  mo += pdfText('PATTERN STUDIO', 40, 48, 22, true, '#fffaf5');
+  mo += pdfText('Free Cross-Stitch Pattern Maker', 40, 74, 11, false, '#f7e6dd');
 
-  mo += pdfText('Original animal patterns, 5.99 USD', 40, 118, 15, true, '#2a241d');
-  mo += pdfText('Three hand-designed animal charts. Fewer colors and no confetti, so they stitch faster', 40, 142, 9.5, false, '#5f584c');
-  mo += pdfText('than a photo conversion, and the back of the work stays tidy.', 40, 158, 9.5, false, '#5f584c');
-  mo += pdfRect(40, 182, PAGE_W - 80, 62, '#f7f4ec', '#e4ded2', 0.6);
-  mo += pdfText('kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle', 52, 204, 9.5, true, '#2a241d');
-  mo += pdfText('The first 30 customers can use code FIRST30 at checkout.', 52, 222, 9, false, '#5f584c');
+  mo += pdfText('Turn your own photo into a chart like this one.', 40, 200, 17, true, '#2a241d');
+  mo += pdfText('Pick a photo and the converter fits it to your stitch count, then matches every cell to a real DMC thread.', 40, 226, 9, false, '#5f584c');
+  mo += pdfText('It runs in the browser with no account, and the photo never leaves your device.', 40, 242, 9, false, '#5f584c');
 
-  mo += pdfText('Free chart converter', 40, 296, 15, true, '#2a241d');
-  mo += pdfText('0227kkot-dev.github.io/craftshelf-studio/pattern/', 40, 320, 9.5, true, '#2a241d');
-  mo += pdfText('Turn your own photo into a chart like this one. It runs in the browser, with no', 40, 338, 9, false, '#5f584c');
-  mo += pdfText('account, and the photo never leaves the device. Scan the code with a phone.', 40, 354, 9, false, '#5f584c');
-  mo += drawQrPdf(356, 276, 180);
+  mo += pdfRect(40, 286, PAGE_W - 80, 224, '#f7f4ec', '#e4ded2', 0.6);
+  mo += pdfRect(52, 300, 178, 178, '#ffffff', null);
+  mo += drawQrPdf(60, 308, 162);
+  mo += pdfText('Scan with a phone', 248, 356, 12, true, '#2a241d');
+  mo += pdfText('0227kkot-dev.github.io/craftshelf-studio/pattern/', 248, 380, 9.5, true, '#a94f30');
+  mo += pdfText('Free up to 150x150. A larger print PDF is a one-time 4 USD license.', 248, 400, 9, false, '#5f584c');
 
-  mo += pdfText('Every export on the site is free: the PNG at 2400 px, this print-ready PDF and the two listing images.', 40, 500, 9, false, '#5f584c');
-  mo += pdfLine(40, 534, PAGE_W - 40, 534, '#e4ded2', 0.6);
-  mo += pdfText('This tool is free and ad-free. If it saved you an evening, a 3 USD coffee keeps it that way.', 40, 558, 9, false, '#5f584c');
-  mo += pdfText('buymeacoffee.com/kkotthreads', 40, 576, 9.5, true, '#a94f30');
-  mo += pdfText('A question about a chart? Write to paperkit615@gmail.com.', 40, 626, 9, false, '#5f584c');
+  mo += pdfLine(40, 566, PAGE_W - 40, 566, '#e4ded2', 0.6);
+  mo += pdfText('This tool is free and ad-free. If it saved you an evening, a 3 USD coffee keeps it that way.', 40, 596, 9.5, false, '#5f584c');
+  mo += pdfText('buymeacoffee.com/kkotthreads', 40, 618, 10.5, true, '#a94f30');
 
   mo += pdfText(DISCLAIMER.substr(0, 108), 40, PAGE_H - 56, 6.5, false, '#8a8478');
   mo += pdfText(DISCLAIMER.substr(108), 40, PAGE_H - 46, 6.5, false, '#8a8478');
@@ -2505,7 +2524,12 @@ function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
    UI: state, wiring, rendering loop, editing, project files, export.
    ------------------------------------------------------------------ */
 var MAX_GRID = 200, MAX_COLORS = 48;
-var BUNDLE_URL = 'https://kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle/FIRST30';
+var FREE_LIMIT = 150;
+var PRO_PRODUCT_ID = 'vf4HqqPekRQgmwDRLFYAnw==';
+var PRO_PERMALINK = 'cross-stitch-studio';
+var PRO_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+var LS_PRO = 'stitchstudio.pro.v1';
+var FREE_LINE = 'Free up to 150x150. Large-format PDF: one-time $4, yours forever.';
 var SUPPORT_URL = 'https://buymeacoffee.com/kkotthreads';
 var NOTE_ASSUMPTION = ' Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.';
 var LS_AUTO = 'stitchstudio.autosave.v1';
@@ -2516,6 +2540,7 @@ function track(name) {
   try { if (window.csTrack) window.csTrack(name); } catch (e) {}
 }
 var manualGenerate = false;
+var _largeTracked = false;
 
 var $ = function (sel) { return document.querySelector(sel); };
 var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
@@ -2869,6 +2894,10 @@ async function generate() {
     updateZoomLabel();
     saveAutosave();
     if (manualGenerate) { manualGenerate = false; track('pattern-generate'); }
+    if (!_largeTracked && (gw > FREE_LIMIT || gh > FREE_LIMIT)) {
+      _largeTracked = true;
+      track('large-chart-try');
+    }
     var dt = Math.round(performance.now() - t0);
     toast(gw + '×' + gh + ', ' + res.palette.length + ' colors, ' + dt + ' ms');
   } catch (err) {
@@ -3379,13 +3408,100 @@ function updatePlanUI() {
   $('#gridWVal').textContent = S.gw; $('#gridHVal').textContent = S.gh;
   $('#gridRange').value = S.gw;
   $('#kRange').value = S.K; $('#kVal').textContent = S.K;
-  $('#limitNote').textContent = 'Up to 200 × 200 stitches and 48 DMC colors. No account, no payment.';
+  $('#limitNote').textContent = FREE_LINE + ' Up to 200 × 200 stitches and 48 DMC colors.';
   updateFabricLabel();
 }
 
 function updateExports() {
   $('#btnPng').disabled = !S.pattern;
   if (S.pattern) $('#btnPng').textContent = 'Download PNG (2400 px)';
+  refreshPlan();
+}
+
+/* ---------------- large-format PDF license ---------------- */
+function isLargeChart() {
+  return !!(S.pattern && (S.pattern.w > FREE_LIMIT || S.pattern.h > FREE_LIMIT));
+}
+function hasPro() { return !!readStore(LS_PRO); }
+
+function refreshPlan() {
+  var unlocked = hasPro();
+  var badge = $('#planBadge');
+  if (badge) {
+    badge.textContent = unlocked ? 'Large PDF unlocked' : 'Free up to 150 x 150';
+    badge.className = 'badge ' + (unlocked ? 'pro' : 'free');
+  }
+  var gate = $('#pdfGate');
+  if (!gate) return;
+  if (!isLargeChart()) { gate.hidden = true; return; }
+  gate.hidden = false;
+  if (unlocked) {
+    gate.textContent = 'Large-format PDF unlocked in this browser. ' + S.pattern.w + ' x ' + S.pattern.h + ' stitches.';
+  } else {
+    gate.textContent = 'This chart is ' + S.pattern.w + ' x ' + S.pattern.h + ' stitches. The print PDF takes the one-time $4 license. The PNG and the editor stay free.';
+  }
+}
+
+var _proMsgTimer = null;
+function proMsg(text, isErr) {
+  var el = $('#proMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.hidden = !text;
+  el.style.color = isErr ? '#8d2a1c' : '#615b52';
+  clearTimeout(_proMsgTimer);
+  if (!isErr && text) _proMsgTimer = setTimeout(function () { el.hidden = true; }, 6000);
+}
+
+function openProModal() {
+  var m = $('#proModal');
+  if (!m) return;
+  var size = $('#proSize');
+  if (size) size.textContent = S.pattern ? (S.pattern.w + ' x ' + S.pattern.h + ' stitches') : 'large format';
+  proMsg('');
+  m.hidden = false;
+  track('pro-modal-open');
+  setTimeout(function () { var k = $('#proKey'); if (k) k.focus(); }, 60);
+}
+
+function closeProModal() { var m = $('#proModal'); if (m) m.hidden = true; }
+
+function requestPdf() {
+  if (!S.pattern) { toast('Generate a pattern first.'); return; }
+  if (isLargeChart() && !hasPro()) { openProModal(); return; }
+  exportPdf();
+}
+
+async function verifyProKey() {
+  var key = ($('#proKey').value || '').trim();
+  var btn = $('#proVerify');
+  if (!key) { proMsg('Paste the license key from your Gumroad receipt.', true); return; }
+  btn.disabled = true;
+  proMsg('Checking the key with Gumroad…', false);
+  try {
+    var form = new URLSearchParams();
+    form.set('product_id', PRO_PRODUCT_ID);
+    form.set('product_permalink', PRO_PERMALINK);
+    form.set('license_key', key);
+    var res = await fetch(PRO_VERIFY_URL, { method: 'POST', body: form });
+    var data = await res.json();
+    var purchase = data && data.purchase;
+    var refunded = purchase && (purchase.refunded || purchase.chargebacked);
+    if (data && data.success && !refunded) {
+      store(LS_PRO, key);
+      track('pro-unlock-success');
+      closeProModal();
+      refreshPlan();
+      toast('Large-format PDF unlocked. Building the PDF…');
+      exportPdf();
+    } else {
+      proMsg('That key did not work. Check it against the Gumroad receipt.', true);
+    }
+  } catch (e) {
+    proMsg('The license server could not be reached. Try again in a moment.', true);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 /* ---------------- controls ---------------- */
@@ -3465,6 +3581,12 @@ function wire() {
   dz.addEventListener('click', function () { fi.click(); });
   dz.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
   fi.addEventListener('change', function () { loadFile(fi.files && fi.files[0]); fi.value = ''; });
+  var another = $('#btnAnother');
+  if (another) another.addEventListener('click', function (e) {
+    e.preventDefault();
+    $('#step1').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    try { fi.click(); } catch (err) {}
+  });
   ['dragenter', 'dragover'].forEach(function (ev) {
     dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('drag'); });
   });
@@ -3549,8 +3671,16 @@ function wire() {
   });
 
   $('#btnPng').addEventListener('click', exportPng);
-  $('#btnPdf').addEventListener('click', exportPdf);
+  $('#btnPdf').addEventListener('click', requestPdf);
   $('#btnKit').addEventListener('click', exportKit);
+
+  var proModal = $('#proModal');
+  if ($('#proClose')) $('#proClose').addEventListener('click', closeProModal);
+  if ($('#proVerify')) $('#proVerify').addEventListener('click', verifyProKey);
+  if (proModal) proModal.addEventListener('click', function (e) { if (e.target === proModal) closeProModal(); });
+  if ($('#proKey')) $('#proKey').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); verifyProKey(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeProModal(); });
+  refreshPlan();
 
   $('#merge').addEventListener('input', function () {
     S.merge = Number(this.value);
@@ -3640,7 +3770,10 @@ document.addEventListener('DOMContentLoaded', wire);
   var TITLES = {
     'pattern-generate': 'Pattern generated',
     'pattern-pdf': 'Print PDF exported',
-    'promo-animal': 'Original animal patterns open',
+    'large-chart-try': 'Large chart converted',
+    'pro-modal-open': 'Large PDF license modal open',
+    'pro-buy-click': 'Large PDF license checkout open',
+    'pro-unlock-success': 'Large PDF license unlocked',
     'promo-coffee': 'Coffee page open'
   };
   var pending = [];

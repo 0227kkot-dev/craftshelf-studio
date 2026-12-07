@@ -5,14 +5,14 @@ A small static site built around one free tool: Pattern Studio turns a photo int
 Plain HTML, CSS and one self-contained app file. No framework, no build step, no server. The fonts (Plus Jakarta Sans for headings, Inter for body) are self-hosted woff2 files in `assets/fonts/`. The only outside scripts are GoatCounter (`//gc.zgo.at/count.js`, one anonymous visit and action count) and, on the two pages that still carry a Gumroad button, Gumroad's overlay.
 
 ```
-index.html                          hub: the free converter, the quiz, the original patterns,
+index.html                          hub: the free converter, the quiz,
                                     subject landing pages, the coffee link
-pattern/index.html                  the tool page: features, sizes, the animal pattern band
+pattern/index.html                  the tool page: features, sizes, the coffee band
 pattern/app.html                    the converter itself: 489 DMC colours, 200 x 200, 48 colours,
                                     similar color merge, confetti cleanup, skein list, PNG, PDF
 pattern/pet-photo-to-cross-stitch.html
-pattern/wedding-photo-cross-stitch.html
-pattern/flower-cross-stitch-pattern.html
+pattern/house-portrait-cross-stitch.html
+pattern/pet-memorial-cross-stitch.html
                                     search landing pages, each with a start button above the fold
 pattern/quiz.html                   the nine question stitcher quiz
 backup/index.html                   the closed setup packages, kept reachable but no longer linked
@@ -31,17 +31,17 @@ test/out/                           screenshots and exported files from the chec
 
 ## The free model
 
-Every feature is free at every size: 200 x 200 stitches, 48 DMC colors, the 2400 px PNG, the listing kit and the print PDF. There is no access code, no local storage flag and no checkout inside the app.
+The converter is free up to 150 x 150 stitches: conversion, editing, the 2400 px PNG and the print PDF. Above 150 on either side, conversion, the preview and the PNG stay free, and only the Print PDF button asks for a license. That license is a one-time $4 key for the Gumroad product `cross-stitch-studio`. The key is checked with `https://api.gumroad.com/v2/licenses/verify` (`product_permalink=cross-stitch-studio`) and kept in this browser as `stitchstudio.pro.v1`, so the same browser asks only once.
 
 Money sits outside the tool:
 
-- Original animal patterns, $5.99, on Gumroad, with code `FIRST30` for the first 30 customers.
+- The $4 large-format PDF license on Gumroad.
 - A $3 coffee through Buy Me a Coffee.
 - Both links appear under the export buttons in the app, on the tool page, on the hub and on the landing pages, and on the last page of every generated PDF, next to a QR code for the tool page.
 
 ## The PDF
 
-The PDF is built in the browser with no library. A cover with a digital preview, the DMC thread list with stitches, meters and skeins to buy, an overview map, 40 x 40 chart sheets with a 2 stitch overlap, and a final "More Patterns" page with a 33 x 33 QR code (version 4, error correction M) drawn as vector squares. `test/audit.py` checks that the QR matrix and its drawing function are present; the rendered page was decoded with OpenCV during the build.
+The PDF is built in the browser with no library. A cover with a digital preview, the DMC thread list with stitches, meters and skeins to buy, an overview map, 40 x 40 chart sheets with a 2 stitch overlap, and a final Pattern Studio page with the tool title, a 33 x 33 QR code (version 4, error correction M) drawn as vector squares, the coffee link, the $4 note and the DMC notice. `test/audit.py` checks that the QR matrix and its drawing function are present; the rendered page was decoded with OpenCV during the build.
 
 ## Deploy on GitHub Pages
 
@@ -67,7 +67,7 @@ python3 test/event_check.py     # every tracked link and button, captured offlin
 
 GoatCounter counts visits and a small set of actions. Each page has one inline helper that sends `{path: 'event/<name>', event: true}` through `craftshelf.goatcounter.com`, and only when `window.goatcounter.count` exists, so a blocked counter never interrupts a click.
 
-The events are: `go-pattern`, `pattern-open-app`, `pattern-quiz`, `promo-animal`, `promo-coffee`, `landing-pet`, `landing-wedding`, `landing-flower` on the hub; `pattern-open-app`, `pattern-quiz`, `promo-animal`, `promo-coffee`, `landing-pet`, `landing-wedding`, `landing-flower` on the tool page; `landing-start` and `promo-animal` on each landing page; `quiz-start`, `quiz-complete`, `quiz-to-pattern` in the quiz; `pattern-generate`, `pattern-pdf`, `promo-animal`, `promo-coffee` in the app; and the older tool and package events on `backup/` and `tools/`.
+The events are: `go-pattern`, `pattern-open-app`, `pattern-quiz`, `promo-coffee`, `landing-pet`, `landing-house`, `landing-memorial` on the hub; `pattern-open-app`, `pattern-quiz`, `promo-coffee`, `landing-pet`, `landing-house`, `landing-memorial` on the tool page; `landing-start` and `promo-coffee` on each landing page; `quiz-start`, `quiz-complete`, `quiz-to-pattern` in the quiz; `pattern-generate`, `pattern-pdf`, `large-chart-try`, `pro-modal-open`, `pro-buy-click`, `pro-unlock-success`, `promo-coffee` in the app; and the older tool and package events on `backup/` and `tools/`.
 
 No cookie and no identifier is added. The GoatCounter site stays private (`Only logged in users`).
 

@@ -35,12 +35,12 @@ PAGES = [
     ("tools", "tools/index.html"),
     ("pattern", "pattern/index.html"),
     ("pet", "pattern/pet-photo-to-cross-stitch.html"),
-    ("wedding", "pattern/wedding-photo-cross-stitch.html"),
-    ("flower", "pattern/flower-cross-stitch-pattern.html"),
+    ("house", "pattern/house-portrait-cross-stitch.html"),
+    ("memorial", "pattern/pet-memorial-cross-stitch.html"),
     ("privacy", "privacy.html"),
     ("terms", "terms.html"),
 ]
-LANDING = {"pet", "wedding", "flower"}
+LANDING = {"pet", "house", "memorial"}
 SHOT_PAGES = {"hub", "backup", "tools", "pattern"}
 VIEWPORTS = [("desktop", 1280, 900), ("mobile", 390, 844)]
 
@@ -339,8 +339,10 @@ def run():
                 check(not aerr, f"app has no JavaScript exceptions: {label}",
                       " | ".join(aerr)[:300])
                 limit = apage.locator("#limitNote").inner_text()
-                check("200" in limit and "48" in limit and "payment" in limit,
-                      f"app states the full limit with no payment: {label}", limit)
+                check("150" in limit and "$4" in limit and "200" in limit and "48" in limit,
+                      f"app states the free size, the $4 PDF and the full limit: {label}", limit)
+                check(apage.locator("#proModal").is_hidden(),
+                      f"the license modal starts closed: {label}")
                 check(apage.locator("#btnUnlockTop").count() == 0,
                       f"app has no unlock button: {label}")
                 check(apage.locator("#merge").count() == 1,

@@ -85,11 +85,17 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+        ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
         ctx.add_init_script("window.goatcounter = { allow_local: true };")
         ctx.add_init_script(STAY)
         ctx.route(COUNT + "*", on_count)
         ctx.route("**gumroad.com/**", lambda r: r.abort())
+
+        def on_verify(route):
+            route.fulfill(status=200, content_type="application/json",
+                          body='{"success":true,"purchase":{"refunded":false,"chargebacked":false}}')
+
+        ctx.route("https://api.gumroad.com/v2/licenses/verify*", on_verify)
 
         page = ctx.new_page()
         errors = []
@@ -106,7 +112,6 @@ def main():
             ("a[href='./pattern/'] >> nth=0", "go-pattern"),
             ("a[href='./pattern/app.html'] >> nth=0", "pattern-open-app"),
             ("a[href='./pattern/quiz.html'] >> nth=0", "pattern-quiz"),
-            ("a[data-gc='promo-animal'] >> nth=0", "promo-animal"),
             ("a[data-gc='promo-coffee'] >> nth=0", "promo-coffee"),
             ("a[href='./pattern/pet-photo-to-cross-stitch.html'] >> nth=0", "landing-pet"),
         ):
@@ -142,26 +147,25 @@ def main():
         open_page("pattern/index.html")
         for selector, name in (
             ("a[href='./app.html'] >> nth=0", "pattern-open-app"),
-            ("a[data-gc='promo-animal'] >> nth=0", "promo-animal"),
             ("a[data-gc='promo-coffee'] >> nth=0", "promo-coffee"),
             ("a[href='./quiz.html'] >> nth=0", "pattern-quiz"),
-            ("a[href='./wedding-photo-cross-stitch.html'] >> nth=0", "landing-wedding"),
+            ("a[href='./house-portrait-cross-stitch.html'] >> nth=0", "landing-house"),
         ):
             page.click(selector, no_wait_after=True)
             page.wait_for_timeout(250)
             check("event/" + name in events(), "pattern page sends event/" + name)
 
-        # 4b. Landing pages: the start button and the studio links
+        # 4b. Landing pages: the start button and the coffee link
         for path, label in (("pattern/pet-photo-to-cross-stitch.html", "pet"),
-                            ("pattern/wedding-photo-cross-stitch.html", "wedding"),
-                            ("pattern/flower-cross-stitch-pattern.html", "flower")):
+                            ("pattern/house-portrait-cross-stitch.html", "house"),
+                            ("pattern/pet-memorial-cross-stitch.html", "memorial")):
             open_page(path)
             page.click("a.lp-start", no_wait_after=True)
             page.wait_for_timeout(250)
             check("event/landing-start" in events(), label + " page sends event/landing-start")
-            page.click("a[data-gc='promo-animal'] >> nth=0", no_wait_after=True)
+            page.click("a[data-gc='promo-coffee'] >> nth=0", no_wait_after=True)
             page.wait_for_timeout(250)
-            check("event/promo-animal" in events(), label + " page sends event/promo-animal")
+            check("event/promo-coffee" in events(), label + " page sends event/promo-coffee")
 
         # 5. Quiz, answered through to the result and the CTA
         open_page("pattern/quiz.html")
@@ -186,12 +190,46 @@ def main():
         check(wait_event("pattern-generate"), "app sends event/pattern-generate")
         page.click("#btnPdf")
         check(wait_event("pattern-pdf", 90), "app sends event/pattern-pdf with no payment")
-        page.click("a[data-gc='promo-animal']", no_wait_after=True)
-        page.wait_for_timeout(250)
-        check("event/promo-animal" in events(), "app sends event/promo-animal")
+        # The small chart builds the PDF without any license step.
+        page.wait_for_function("() => document.querySelector('#toast').textContent.indexOf('PDF exported') >= 0", timeout=120000)
         page.click("a[data-gc='promo-coffee']", no_wait_after=True)
         page.wait_for_timeout(250)
         check("event/promo-coffee" in events(), "app sends event/promo-coffee")
+        check(page.locator("a[href*='gumroad']").count() == 1,
+              "the app carries one Gumroad link, the $4 PDF license")
+        check("cozy-animal" not in page.content(),
+              "the app carries no animal pattern link")
+
+        # 6b. A large chart keeps the PNG free and gates only the print PDF.
+        page.evaluate("""() => {
+            var w = document.querySelector('#gridW'), h = document.querySelector('#gridH');
+            w.value = '170'; h.value = '170';
+            w.dispatchEvent(new Event('change', {bubbles: true}));
+            h.dispatchEvent(new Event('change', {bubbles: true}));
+        }""")
+        page.wait_for_function("() => document.querySelector('#pdfGate') && document.querySelector('#pdfGate').textContent.indexOf('170') >= 0", timeout=90000)
+        check("event/large-chart-try" in events(), "app sends event/large-chart-try")
+        check(page.locator("#pdfGate").is_visible(),
+              "the export step names the large-format license")
+        del hits[:]
+        page.click("#btnPdf")
+        page.wait_for_timeout(500)
+        check(page.locator("#proModal").is_visible(),
+              "the PDF button opens the license modal")
+        check("event/pro-modal-open" in events(), "app sends event/pro-modal-open")
+        page.click("#proBuy", no_wait_after=True)
+        page.wait_for_timeout(250)
+        check("event/pro-buy-click" in events(), "app sends event/pro-buy-click")
+        page.fill("#proKey", "TEST-LICENSE-0000")
+        page.click("#proVerify")
+        page.wait_for_function("() => localStorage.getItem('stitchstudio.pro.v1') === 'TEST-LICENSE-0000'", timeout=30000)
+        check("event/pro-unlock-success" in events(),
+              "app sends event/pro-unlock-success")
+        check(page.evaluate("localStorage.getItem('stitchstudio.pro.v1')") == "TEST-LICENSE-0000",
+              "the verified key is kept in this browser")
+        check(page.locator("#proModal").is_hidden(), "the modal closes after a valid key")
+        page.wait_for_function("() => document.querySelector('#toast').textContent.indexOf('PDF exported') >= 0", timeout=120000)
+        check("event/pattern-pdf" in events(), "the unlocked PDF export runs")
 
         check(not errors, "no JavaScript errors on the tracked pages", " | ".join(errors)[:300])
         ctx.close()

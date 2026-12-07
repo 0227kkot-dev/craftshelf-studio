@@ -15,8 +15,8 @@ from urllib.parse import urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANDING_PAGES = ["pattern/pet-photo-to-cross-stitch.html",
-                 "pattern/wedding-photo-cross-stitch.html",
-                 "pattern/flower-cross-stitch-pattern.html"]
+                 "pattern/house-portrait-cross-stitch.html",
+                 "pattern/pet-memorial-cross-stitch.html"]
 PAGES = ["index.html", "backup/index.html", "tools/index.html", "pattern/index.html",
          "privacy.html", "terms.html"] + LANDING_PAGES
 # The free trial is one self-contained HTML file with the palette and the
@@ -347,13 +347,16 @@ def main():
     hub = Doc(); hub.feed(read("index.html"))
     hub_raw = read("index.html")
     for href in ("./pattern/", "./pattern/app.html", "./pattern/quiz.html",
-                 "https://kkotthreads.gumroad.com/l/cozy-animal-cross-stitch-bundle/FIRST30",
                  "https://buymeacoffee.com/kkotthreads"):
         check(href in hub.links, f"hub links to {href}")
     for closed in ("./backup/", "./tools/", "second-store-kit",
                    "$99", "$149", "$349", "sellerkit", "SellerKit"):
         check(closed not in hub_raw, f"hub drops the closed offer: {closed}")
-    for needle in ("Pattern Studio", "free", "quiz", "animal", "FIRST30"):
+    for gone in ("cozy-animal", "$5.99", "FIRST30", "animal patterns"):
+        check(gone not in hub_raw, f"hub drops the animal pattern offer: {gone}")
+    check("Free up to 150x150. Large-format PDF: one-time $4, yours forever." in hub_raw,
+          "hub states the free size and the $4 large-format PDF")
+    for needle in ("Pattern Studio", "free", "quiz", "coffee"):
         check(needle.lower() in hub.text.lower(), f"hub mentions: {needle}")
 
     backup_raw = read("backup/index.html")
@@ -401,17 +404,20 @@ def main():
     ptext = pattern.text
     pattern_raw = read("pattern/index.html")
     check("./app.html" in pattern.links, "pattern page opens the converter")
-    check(BUNDLE_GUMROAD in pattern.links, "pattern page links the original patterns")
     check(COFFEE in pattern.links, "pattern page links the coffee page")
+    check(BUNDLE_GUMROAD not in pattern_raw and "$5.99" not in pattern_raw
+          and "FIRST30" not in pattern_raw,
+          "pattern page carries no animal pattern offer")
+    check("Free up to 150x150. Large-format PDF: one-time $4, yours forever." in pattern_raw,
+          "pattern page states the free size and the $4 large-format PDF")
     for needle in ["free", "no account", "no upload", "200 x 200", "48 DMC",
                    "similar color merge", "Confetti", "cell editing", "skein",
-                   "489", "CIELAB", "print-ready PDF", "40 x 40", "Pattern Keeper",
-                   "FIRST30"]:
+                   "489", "CIELAB", "print-ready PDF", "40 x 40", "Pattern Keeper"]:
         check(needle.lower() in ptext.lower(), f"pattern page mentions: {needle}")
     check("$19" not in pattern_raw and "PRO" not in pattern_raw,
           "pattern page carries no paywall")
-    for page in ("pet-photo-to-cross-stitch", "wedding-photo-cross-stitch",
-                 "flower-cross-stitch-pattern"):
+    for page in ("pet-photo-to-cross-stitch", "house-portrait-cross-stitch",
+                 "pet-memorial-cross-stitch"):
         check("./" + page + ".html" in pattern.links,
               f"pattern page links the {page} note")
     check("digital rendering" in ptext.lower(),
@@ -427,9 +433,22 @@ def main():
           "the panel states the full limit")
     check("var maxPx = 2400;" in app_raw,
           "the PNG exports at 2400 px without a plan check")
+    check("var FREE_LIMIT = 150;" in app_raw
+          and "var PRO_PRODUCT_ID = 'vf4HqqPekRQgmwDRLFYAnw==';" in app_raw,
+          "the large-format gate starts above 150 stitches for the $4 product")
+    check("https://api.gumroad.com/v2/licenses/verify" in app_raw,
+          "the gate verifies a license with Gumroad")
+    check("form.set('product_id', PRO_PRODUCT_ID);" in app_raw,
+          "the verify request names the product id")
+    check("https://kkotthreads.gumroad.com/l/cross-stitch-studio" in app_raw,
+          "the buy button opens the $4 product")
+    check("Free up to 150x150. Large-format PDF: one-time $4, yours forever." in app_raw,
+          "the app states the free size and the $4 large-format PDF")
+    check("stitchstudio.pro.v1" in app_raw,
+          "an unlocked key is kept in this browser")
     check("S.pro" not in app_raw and "STITCH-PRO-26" not in app_raw
           and "Unlock PRO" not in app_raw,
-          "no access code or PRO gate is left in the app")
+          "the old access code gate is gone")
     check("DMC Six-Strand Embroidery Floss palette: 489 colours" in app_raw,
           "the palette really holds 489 DMC threads")
     check("function mergeSimilarColors(" in app_raw and "ciede2000(palette[a].lab, palette[b].lab)" in app_raw,
@@ -438,13 +457,17 @@ def main():
           "the screen thread list shows skeins per color")
     check("pdfTextRight(String(st.buy), cSkein" in app_raw,
           "the PDF thread list shows the skeins to buy")
-    check(BUNDLE_GUMROAD in app_raw, "the app links the original patterns")
+    check(BUNDLE_GUMROAD not in app_raw and "cozy-animal" not in app_raw
+          and "$5.99" not in app_raw and "FIRST30" not in app_raw,
+          "the app carries no animal pattern offer")
     check(COFFEE in app_raw, "the app links the coffee page")
-    check("Photo conversions are great for memories." in app_raw,
-          "the app carries the conversion line under the export buttons")
+    check("Done with this chart?" in app_raw and "Convert another photo" in app_raw,
+          "the export step points to a new photo")
     check("var QR_MATRIX = " in app_raw and "function drawQrPdf(" in app_raw,
           "the PDF has a scannable QR code")
-    check("MORE PATTERNS" in app_raw, "the PDF ends with a more patterns page")
+    check("Free Cross-Stitch Pattern Maker" in app_raw,
+          "the PDF ends with the Pattern Studio title page")
+    check("MORE PATTERNS" not in app_raw, "the PDF has no more patterns page")
     check('href="../index.html"' in app_raw, "the converter links back to the hub")
 
     for rel, href in (("index.html", "./pattern/"),
@@ -454,8 +477,8 @@ def main():
                       ("privacy.html", "./pattern/"),
                       ("terms.html", "./pattern/"),
                       ("pattern/pet-photo-to-cross-stitch.html", "./"),
-                      ("pattern/wedding-photo-cross-stitch.html", "./"),
-                      ("pattern/flower-cross-stitch-pattern.html", "./")):
+                      ("pattern/house-portrait-cross-stitch.html", "./"),
+                      ("pattern/pet-memorial-cross-stitch.html", "./")):
         doc = Doc(); doc.feed(read(rel))
         check(href in doc.links, f"top navigation links Pattern Studio: {rel}")
     hub3 = Doc(); hub3.feed(read("index.html"))
@@ -463,15 +486,15 @@ def main():
           "hub carries the Pattern Studio card as free")
     sm = read("sitemap.xml")
     for page in ("/pattern/", "/pattern/app.html", "/pattern/pet-photo-to-cross-stitch.html",
-                 "/pattern/wedding-photo-cross-stitch.html",
-                 "/pattern/flower-cross-stitch-pattern.html"):
+                 "/pattern/house-portrait-cross-stitch.html",
+                 "/pattern/pet-memorial-cross-stitch.html"):
         check(page in sm, f"sitemap lists {page}")
 
     # The three landing pages: a start button in the first screen, the app link,
     # the renderings and DMC notes, and the subject they were written for.
     for rel, subject in (("pattern/pet-photo-to-cross-stitch.html", "pet"),
-                         ("pattern/wedding-photo-cross-stitch.html", "wedding"),
-                         ("pattern/flower-cross-stitch-pattern.html", "flower")):
+                         ("pattern/house-portrait-cross-stitch.html", "house"),
+                         ("pattern/pet-memorial-cross-stitch.html", "memorial")):
         raw = read(rel)
         doc = Doc(); doc.feed(raw)
         text = doc.text.lower()
@@ -483,8 +506,8 @@ def main():
         check(subject in text, f"landing page is about {subject}: {rel}")
         for needle in ("digital rendering", "dmc", "free"):
             check(needle in text, f"landing page notes {needle}: {rel}")
-        check(BUNDLE_GUMROAD in doc.links or COFFEE in doc.links,
-              f"landing page carries the studio links: {rel}")
+        check(BUNDLE_GUMROAD not in doc.links and COFFEE in doc.links,
+              f"landing page carries the coffee link only: {rel}")
 
     # 9c. The two honest notes under PrintPacker, and the file names drawn
     # into the before and after picture (SK.slugify fallback 'artwork', then
@@ -561,8 +584,8 @@ def main():
     print()
     EVENT_PAGES = {
         "index.html": ["go-pattern", "pattern-open-app", "pattern-quiz",
-                       "promo-animal", "promo-coffee",
-                       "landing-pet", "landing-wedding", "landing-flower"],
+                       "promo-coffee",
+                       "landing-pet", "landing-house", "landing-memorial"],
         "backup/index.html": ["gumroad-click-second-store-beta",
                               "gumroad-click-craftshelf-starter",
                               "gumroad-click-craftshelf-full", "checker-open"],
@@ -570,14 +593,15 @@ def main():
                              "tool-open-qrslip", "tool-open-sizecare",
                              "tool-open-batchphoto", "gumroad-click-sellerkit-global"],
         "pattern/index.html": ["pattern-open-app", "pattern-quiz",
-                               "promo-animal", "promo-coffee",
-                               "landing-pet", "landing-wedding", "landing-flower"],
+                               "promo-coffee",
+                               "landing-pet", "landing-house", "landing-memorial"],
         "pattern/quiz.html": ["quiz-start", "quiz-complete", "quiz-to-pattern"],
         "pattern/app.html": ["pattern-generate", "pattern-pdf",
-                             "promo-animal", "promo-coffee"],
-        "pattern/pet-photo-to-cross-stitch.html": ["landing-start", "promo-animal"],
-        "pattern/wedding-photo-cross-stitch.html": ["landing-start", "promo-animal"],
-        "pattern/flower-cross-stitch-pattern.html": ["landing-start", "promo-animal"],
+                             "large-chart-try", "pro-modal-open", "pro-buy-click",
+                             "pro-unlock-success", "promo-coffee"],
+        "pattern/pet-photo-to-cross-stitch.html": ["landing-start", "promo-coffee"],
+        "pattern/house-portrait-cross-stitch.html": ["landing-start", "promo-coffee"],
+        "pattern/pet-memorial-cross-stitch.html": ["landing-start", "promo-coffee"],
     }
     for rel, events in EVENT_PAGES.items():
         raw = read(rel)
