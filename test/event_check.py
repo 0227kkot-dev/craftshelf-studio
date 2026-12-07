@@ -14,20 +14,24 @@ import http.server
 import os
 import socketserver
 import sys
+import json
+import re
 import threading
+import time
 from urllib.parse import unquote, urlparse
 
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERVE_DIR = os.path.dirname(ROOT)
+OUT = os.path.join(ROOT, "test", "out")
 PREFIX = "/" + os.path.basename(ROOT) + "/"
 COUNT = "https://craftshelf.goatcounter.com/count"
 
 STAY = """
 document.addEventListener('click', function (e) {
   var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-  if (a) e.preventDefault();
+  if (a && !a.hasAttribute('download')) e.preventDefault();
 }, true);
 """
 
@@ -181,55 +185,128 @@ def main():
         check("event/quiz-complete" in quiz, "quiz sends event/quiz-complete")
         check("event/quiz-to-pattern" in quiz, "quiz sends event/quiz-to-pattern")
 
-        # 6. Converter app: a real generate, a free PDF, the two links
+        # 6. Converter app: a 300 x 300 chart, the free basic PDF, the Pro gate.
         open_page("pattern/app.html")
         check(page.locator("#btnUnlockTop").count() == 0, "app has no unlock button")
         page.click("[data-sample] >> nth=0")
         page.wait_for_timeout(1000)
+        page.evaluate("() => window.STITCH.setGrid(300, 300)")
+        page.wait_for_timeout(200)
+        t0 = time.time()
         page.click("#btnGenerate")
-        check(wait_event("pattern-generate"), "app sends event/pattern-generate")
-        page.click("#btnPdf")
-        check(wait_event("pattern-pdf", 90), "app sends event/pattern-pdf with no payment")
-        # The small chart builds the PDF without any license step.
-        page.wait_for_function("() => document.querySelector('#toast').textContent.indexOf('PDF exported') >= 0", timeout=120000)
-        page.click("a[data-gc='promo-coffee']", no_wait_after=True)
-        page.wait_for_timeout(250)
-        check("event/promo-coffee" in events(), "app sends event/promo-coffee")
-        check(page.locator("a[href*='gumroad']").count() == 1,
-              "the app carries one Gumroad link, the $4 PDF license")
-        check("cozy-animal" not in page.content(),
-              "the app carries no animal pattern link")
+        check(wait_event("pattern-generate", 120), "app sends event/pattern-generate")
+        page.wait_for_function(
+            "() => /^300 × 300, \\d+ colors, \\d+ ms$/.test(document.querySelector('#toast').textContent)",
+            timeout=180000)
+        gen_ms = int(re.search(r"(\d+) ms", page.locator("#toast").inner_text()).group(1))
+        gen_s = time.time() - t0
+        check(gen_ms < 20000 and gen_s < 60,
+              "a 300 x 300 chart converts without stalling",
+              f"{gen_ms} ms in page, {gen_s:.1f} s wall")
+        stats = page.evaluate("() => window.STITCH.stats()")
+        check(stats["w"] == 300 and stats["h"] == 300 and stats["stitches"] > 0,
+              "the 300 x 300 chart is built", str(stats))
 
-        # 6b. A large chart keeps the PNG free and gates only the print PDF.
-        page.evaluate("""() => {
-            var w = document.querySelector('#gridW'), h = document.querySelector('#gridH');
-            w.value = '170'; h.value = '170';
-            w.dispatchEvent(new Event('change', {bubbles: true}));
-            h.dispatchEvent(new Event('change', {bubbles: true}));
-        }""")
-        page.wait_for_function("() => document.querySelector('#pdfGate') && document.querySelector('#pdfGate').textContent.indexOf('170') >= 0", timeout=90000)
-        check("event/large-chart-try" in events(), "app sends event/large-chart-try")
-        check(page.locator("#pdfGate").is_visible(),
-              "the export step names the large-format license")
+        # The free basic PDF: 40 x 40 split, no overlap, no page numbers, no map.
+        with page.expect_download(timeout=240000) as dl:
+            page.click("#btnBasicPdf")
+        basic_path = os.path.join(OUT, "basic-300.pdf")
+        dl.value.save_as(basic_path)
+        check(wait_event("pattern-pdf", 60), "app sends event/pattern-pdf for the basic PDF")
+        page.wait_for_function(
+            "() => document.querySelector('#toast').textContent.indexOf('Basic PDF exported') >= 0",
+            timeout=240000)
+        import fitz
+        basic = fitz.open(basic_path)
+        bpages = [pg.get_text() for pg in basic]
+        check(len(bpages) >= 66, "the basic PDF splits a 300 chart into pages",
+              f"{len(bpages)} pages")
+        check(any("Chart sheet R1-C1" in t for t in bpages),
+              "the basic PDF carries the first 40 x 40 chart sheet")
+        check(not any("Overview map" in t for t in bpages),
+              "the basic PDF has no overview map page")
+        check(not any(re.search(r"page \d+ of \d+", t) for t in bpages),
+              "the basic PDF has no page numbers")
+        check(not any("2-stitch overlap shaded" in t for t in bpages),
+              "the basic PDF has no overlap band")
+        basic_p1 = os.path.join(OUT, "basic-p1.png")
+        basic[0].get_pixmap(dpi=110).save(basic_p1)
+        basic[2].get_pixmap(dpi=110).save(os.path.join(OUT, "basic-p3.png"))
+        basic.close()
+
+        # The Pro gate: the tiled PDF and the project save ask for the key.
         del hits[:]
         page.click("#btnPdf")
-        page.wait_for_timeout(500)
-        check(page.locator("#proModal").is_visible(),
-              "the PDF button opens the license modal")
-        check("event/pro-modal-open" in events(), "app sends event/pro-modal-open")
+        check(wait_event("tiled-pdf-try"), "app sends event/tiled-pdf-try")
+        check(page.locator("#proModal").is_visible(), "the tiled PDF opens the Pro modal")
+        check(page.locator("#proModal img").is_visible(),
+              "the Pro modal shows the Pro PDF preview")
+        page.click("#proClose")
+        check(page.locator("#proModal").is_hidden(), "the modal closes on Not now")
+        del hits[:]
+        page.click("#btnSaveJson")
+        check(wait_event("project-save-try"), "app sends event/project-save-try")
+        check(page.locator("#proModal").is_visible(), "project save opens the Pro modal")
+
+        # Unlock with the test key: the pending save runs once the key checks out.
         page.click("#proBuy", no_wait_after=True)
         page.wait_for_timeout(250)
         check("event/pro-buy-click" in events(), "app sends event/pro-buy-click")
         page.fill("#proKey", "TEST-LICENSE-0000")
-        page.click("#proVerify")
-        page.wait_for_function("() => localStorage.getItem('stitchstudio.pro.v1') === 'TEST-LICENSE-0000'", timeout=30000)
-        check("event/pro-unlock-success" in events(),
-              "app sends event/pro-unlock-success")
-        check(page.evaluate("localStorage.getItem('stitchstudio.pro.v1')") == "TEST-LICENSE-0000",
-              "the verified key is kept in this browser")
-        check(page.locator("#proModal").is_hidden(), "the modal closes after a valid key")
-        page.wait_for_function("() => document.querySelector('#toast').textContent.indexOf('PDF exported') >= 0", timeout=120000)
-        check("event/pattern-pdf" in events(), "the unlocked PDF export runs")
+        with page.expect_download(timeout=30000) as dlsave:
+            page.click("#proVerify")
+        save_path = os.path.join(OUT, "pro-project.json")
+        dlsave.value.save_as(save_path)
+        page.wait_for_function(
+            "() => localStorage.getItem('stitchstudio.pro.v1') === 'TEST-LICENSE-0000'",
+            timeout=30000)
+        check("event/pro-unlock-success" in events(), "app sends event/pro-unlock-success")
+        check(os.path.getsize(save_path) > 1000, "the project file downloads after unlock",
+              f"{os.path.getsize(save_path)} bytes")
+
+        # The saved project restores the chart after the chart has changed.
+        saved = json.load(open(save_path, encoding="utf-8"))
+        check(saved.get("w") == 300 and saved.get("h") == 300 and saved.get("cells"),
+              "the project file holds the 300 x 300 chart")
+        hash_before = page.evaluate("() => window.STITCH.patternHash()")
+        page.evaluate("() => window.STITCH.setGrid(120, 120)")
+        page.click("#btnGenerate")
+        page.wait_for_function(
+            "() => document.querySelector('#toast').textContent.indexOf('120 × 120') >= 0",
+            timeout=120000)
+        check(page.evaluate("() => window.STITCH.stats().w") == 120,
+              "a new 120 chart replaces the old one")
+        page.set_input_files("#jsonInput", save_path)
+        page.wait_for_function("() => window.STITCH.stats().w === 300", timeout=30000)
+        check(page.evaluate("() => window.STITCH.patternHash()") == hash_before,
+              "loading the project restores the same 300 x 300 chart")
+
+        # The Pro PDF: overlap, page numbers and the overview map, then pages 1 and 2.
+        with page.expect_download(timeout=240000) as dlpro:
+            page.click("#btnPdf")
+        pro_path = os.path.join(OUT, "pro-300.pdf")
+        dlpro.value.save_as(pro_path)
+        check(wait_event("pro-pdf", 60), "app sends event/pro-pdf for the Pro PDF")
+        page.wait_for_function(
+            "() => document.querySelector('#toast').textContent.indexOf('Pro print PDF exported') >= 0",
+            timeout=240000)
+        pro = fitz.open(pro_path)
+        ppages = [pg.get_text() for pg in pro]
+        check(any("Overview map" in t for t in ppages),
+              "the Pro PDF has the full-chart map page")
+        check(any(re.search(r"Sheet \d+ of \d+", t) for t in ppages),
+              "the Pro PDF numbers its sheets")
+        check(any("2-stitch overlap shaded" in t for t in ppages),
+              "the Pro PDF shades the 2-stitch overlap")
+        pro[0].get_pixmap(dpi=110).save(os.path.join(OUT, "pdf-p1.png"))
+        pro[1].get_pixmap(dpi=110).save(os.path.join(OUT, "pdf-p2.png"))
+        pro.close()
+
+        page.click("a[data-gc='promo-coffee']", no_wait_after=True)
+        page.wait_for_timeout(250)
+        check("event/promo-coffee" in events(), "app sends event/promo-coffee")
+        check(page.locator("a[href*='gumroad']").count() >= 1,
+              "the app links the $4 Pro license on Gumroad")
 
         check(not errors, "no JavaScript errors on the tracked pages", " | ".join(errors)[:300])
         ctx.close()

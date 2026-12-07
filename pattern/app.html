@@ -89,6 +89,7 @@ a{color:var(--accent-d)}
 .step-head p{font-size:11.5px;color:var(--ink3);margin-top:2px}
 .step-body{display:grid;gap:10px}
 .sub{font-size:11.5px;color:var(--ink3);line-height:1.4}
+.sub a{color:var(--accent-d);text-decoration:underline}
 .row{display:flex;gap:8px;align-items:center}
 .row.between{justify-content:space-between}
 .grow{flex:1;min-width:0}
@@ -304,8 +305,11 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .modal[hidden]{display:none}
 .modal .sheet{
   background:#fff;border-radius:16px;max-width:430px;width:100%;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.28);
-  display:grid;gap:12px;
+  display:grid;gap:12px;max-height:calc(100dvh - 36px);overflow:auto;
 }
+.modal .pro-shot{margin:0;display:grid;gap:6px}
+.modal .pro-shot img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px}
+.modal .pro-shot figcaption{font-size:10.5px;color:var(--ink3);line-height:1.45}
 .modal h3{font-size:17px}
 .modal .price{font-size:12.5px;color:var(--ink2)}
 .modal .price b{font-size:15px;color:var(--ink)}
@@ -374,7 +378,7 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
       </div>
     </div>
     <div class="topbar-actions">
-      <span class="badge free" id="planBadge">Free up to 150 x 150</span>
+      <span class="badge free" id="planBadge">Free up to 300 × 300</span>
     </div>
   </header>
 
@@ -448,17 +452,18 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
         <div class="step-body">
           <div class="field">
             <div class="label"><span>Chart size</span><span class="val"><b id="gridWVal">60</b> × <b id="gridHVal">60</b> stitches</span></div>
-            <input type="range" id="gridRange" min="16" max="200" step="1" value="60" aria-label="Chart width">
+            <input type="range" id="gridRange" min="16" max="300" step="1" value="60" aria-label="Chart width">
             <div class="two">
-              <input class="num" id="gridW" type="number" min="8" max="200" step="1" value="60" aria-label="Width in stitches">
-              <input class="num" id="gridH" type="number" min="8" max="200" step="1" value="60" aria-label="Height in stitches">
+              <input class="num" id="gridW" type="number" min="8" max="300" step="1" value="60" aria-label="Width in stitches">
+              <input class="num" id="gridH" type="number" min="8" max="300" step="1" value="60" aria-label="Height in stitches">
             </div>
+            <p class="sub">Up to 300 × 300 stitches and 48 DMC colors.</p>
           </div>
 
           <div class="field">
             <div class="label"><span>Thread colors</span><span class="val"><b id="kVal">16</b> / <span id="kMax">48</span></span></div>
             <input type="range" id="kRange" min="2" max="48" step="1" value="16" aria-label="Number of thread colors">
-            <p class="sub" id="limitNote">Free up to 150x150. Large-format PDF: one-time $4, yours forever. Up to 200 × 200 stitches and 48 DMC colors.</p>
+            <p class="sub" id="limitNote"><span id="limitNoteText">Free: convert, edit and print charts up to 300 × 300. Pro ($4, one-time): page overlap, page numbers, a full-chart map page, and save/resume your project.</span> <a href="https://kkotthreads.gumroad.com/l/cross-stitch-studio" target="_blank" rel="noopener" data-gc="pro-buy-click">See the $4 license on Gumroad</a></p>
           </div>
 
           <div class="field">
@@ -514,11 +519,12 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <div class="legend-list" id="legendList" aria-label="Thread list"></div>
 
           <div class="row">
-            <button class="btn sm grow" id="btnSaveJson" type="button">Save project (.json)</button>
+            <button class="btn sm grow" id="btnSaveJson" type="button">Save project (.json) (Pro)</button>
             <button class="btn sm grow" id="btnLoadJson" type="button">Load</button>
             <input type="file" id="jsonInput" accept="application/json,.json" hidden>
           </div>
           <p class="sub" id="autosaveNote">Autosaved in this browser.</p>
+          <p class="sub">Saving a project file is part of the $4 Pro license. Loading a saved file is free, and the chart in this browser is autosaved either way.</p>
         </div>
       </section>
 
@@ -533,17 +539,18 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
         </div>
         <div class="step-body">
           <button class="btn block" id="btnPng" type="button" disabled>Download PNG (2400 px)</button>
+          <button class="btn block" id="btnBasicPdf" type="button" disabled>Basic PDF (Free)</button>
           <div class="two">
-            <button class="btn" id="btnPdf" type="button">Print PDF</button>
+            <button class="btn" id="btnPdf" type="button">Tiled Print PDF (Pro)</button>
             <button class="btn" id="btnKit" type="button">Listing kit</button>
           </div>
-          <p class="sub" id="pdfGate" hidden></p>
+          <p class="sub" id="pdfGate"></p>
           <div class="promo" id="promoBox">
             <p style="margin:0;"><b>This tool is free and ad-free.</b> If it saved you an evening, a $3 coffee keeps it that way.</p>
             <a class="btn primary block" href="https://buymeacoffee.com/kkotthreads" target="_blank" rel="noopener" data-gc="promo-coffee">Buy me a coffee</a>
             <p style="margin:0;">Done with this chart? <a href="#" id="btnAnother">Convert another photo</a></p>
           </div>
-          <p class="sub" id="exportNote">Free, no account: the PNG at 2400 px and every edit tool work at any size. The print-ready PDF with the thread list, skein counts, overview map and 40 x 40 sheets is free up to 150x150 stitches; a larger chart takes a one-time $4 license. Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.</p>
+          <p class="sub" id="exportNote">Free, no account: up to 300 × 300 stitches, every edit tool, the PNG at 2400 px and the basic PDF with the cover, the thread list and 40 × 40 chart sheets. The tiled print PDF with 2-stitch overlap and the project save take the $4 license, one-time payment and no subscription, and you can <a href="https://kkotthreads.gumroad.com/l/cross-stitch-studio" target="_blank" rel="noopener" data-gc="pro-buy-click">buy it on Gumroad</a>. Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.</p>
         </div>
       </section>
 
@@ -656,14 +663,18 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
 <div class="modal" id="proModal" hidden role="dialog" aria-modal="true" aria-labelledby="proTitle">
   <div class="sheet">
     <div>
-      <h3 id="proTitle">Large-format print PDF</h3>
-      <p class="price">One-time <b>$4</b>, yours forever.</p>
+      <h3 id="proTitle">Tiled print PDF and project save</h3>
+      <p class="price"><b>$4</b>. One-time payment, no subscription.</p>
     </div>
     <ul>
-      <li>The print-ready PDF for this chart, <span id="proSize">large format</span>.</li>
-      <li>One key covers every large chart in this browser.</li>
-      <li>No subscription and no account.</li>
+      <li>Tiled print PDF: 40 × 40 sheet pages with a 2-stitch overlap, page numbers and an overview map, <span id="proSize">for this chart</span>.</li>
+      <li>Save a project file and load it again to finish the chart later.</li>
+      <li>One key covers every chart in this browser. No account.</li>
     </ul>
+    <figure class="pro-shot">
+      <img src="../assets/pro-pdf-preview.png" alt="A page from the Pro PDF: the chart sheet with the 2-stitch overlap shaded along the edge and the sheet number in the corner." width="620" height="371">
+      <figcaption>A Pro chart sheet: the 2-stitch overlap is shaded, the sheet carries its page number, and the map page shows every sheet at a glance.</figcaption>
+    </figure>
     <a class="btn primary block" id="proBuy" href="https://kkotthreads.gumroad.com/l/cross-stitch-studio" target="_blank" rel="noopener" data-gc="pro-buy-click">Buy the $4 license on Gumroad</a>
     <label class="label" for="proKey" style="margin-top:2px;"><span>Already bought it? Paste the license key</span><span class="hint">from the Gumroad receipt</span></label>
     <input class="num" id="proKey" type="text" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" style="width:100%;text-align:left;">
@@ -680,11 +691,11 @@ select.num{appearance:none;background-image:linear-gradient(45deg,transparent 50
 (function(){
 'use strict';
 /* ===== 01_palette.js ===== */
-/* DMC Six-Strand Embroidery Floss palette: 489 colours.
+/* DMC Six-Strand Embroidery Floss palette: 489 colors.
    Source values: craft-color-codes (makebead) DMC floss data, CC BY 4.0:
    RGB reconstructed from published integer tables and cross-checked across
-   three independent sources. Colour data only; this app is not affiliated
-   with DMC. Screen colours differ from dyed thread. */
+   three independent sources. Color data only; this app is not affiliated
+   with DMC. Screen colors differ from dyed thread. */
 const DMC_RAW =
 "3713|FFE2E2|Salmon Very Light;761|FFC9C9|Salmon Light;760|F5ADAD|Salmon;3712|F18787|Salmon Medium;3328|E36D6D|Salmon Dark;347|BF2D2D|Salmon Very Dark;353|FED7CC|Peach;352|FD9C97|Coral Light;351|E96A67|Coral;350|E04848|Coral Medium;349|D21035|Coral Dark;817|BB051F|Coral Red Very Dark;3708|FFCBD5|Melon Light;3706|FFADBC|Melon Medium;3705|FF7992|Melon Dark;3801|E74967|Melon Very Dark;666|E31D42|Bright Red;321|C72B3B|Red;304|B71F33|Red Medium;498|A7132B|Red Dark;816|970B23|Garnet;815|87071F|Garnet Medium;814|7B001B|Garnet Dark;894|FFB2BB|Carnation Very Light;893|FC90A2|Carnation Light;892|FF798C|Carnation Medium;891|FF5773|Carnation Dark;818|FFDFD9|Baby Pink;957|FDB5B5|Geranium Pale;956|FF9191|Geranium;309|C12041|Rose Dark;963|FFD7D7|Dusty Rose Ultra Very Light;3716|FFBDBD|Dusty Rose Medium Very Light;962|E68A8A|Dusty Rose Medium;961|CF7373|Dusty Rose Dark;3833|EA8699|Raspberry Light;3832|DB556E|Raspberry Medium;3831|B32F48|Raspberry Dark;777|913546|Raspberry Very Dark;819|FFEEEB|Baby Pink Light;3326|FBADB4|Rose Light;776|FCB0B9|Pink Medium;899|F27688|Rose Medium;335|EE546E|Rose;326|B33B4B|Rose Very Dark;151|F0CED4|Dusty Rose Very Light;3354|E4A6AC|Dusty Rose Light;3733|E8879B|Dusty Rose;3731|DA6783|Dusty Rose Very Dark;3350|BC4365|Dusty Rose Ultra Dark;150|AB0249|Dusty Rose Ultra Very Dark;3689|FBBFC2|Mauve Light;3688|E7A9AC|Mauve Medium;3687|C96B70|Mauve;3803|AB3357|Mauve Dark;3685|881531|Mauve Very Dark;605|FFC0CD|Cranberry Very Light;604|FFB0BE|Cranberry Light;603|FFA4BE|Cranberry;602|E24874|Cranberry Medium;601|D1286A|Cranberry Dark;600|CD2F63|Cranberry Very Dark;3806|FF8CAE|Cyclamen Pink Light;3805|F3478B|Cyclamen Pink;3804|E02876|Cyclamen Pink Dark;3609|F4AED5|Plum Ultra Light;3608|EA9CC4|Plum Very Light;3607|C54989|Plum Light;718|9C2462|Plum;917|9B1359|Plum Medium;915|820043|Plum Dark;225|FFDFD5|Shell Pink Ultra Very Light;224|EBB7AF|Shell Pink Very Light;152|E2A099|Shell Pink Medium Light;223|CC847C|Shell Pink Light;3722|BC6C64|Shell Pink Medium;3721|A14B51|Shell Pink Dark;221|883E43|Shell Pink Very Dark;778|DFB3BB|Antique Mauve Very Light;3727|DBA9B2|Antique Mauve Light;316|B7737F|Antique Mauve Medium;3726|9B5B66|Antique Mauve Dark;315|814952|Antique Mauve Medium Dark;3802|714149|Antique Mauve Very Darkv;902|822637|Garnet Very Dark;3743|D7CBD3|Antique Violet Very Light;3042|B79DA7|Antique Violet Light;3041|956F7C|Antique Violet Medium;3740|785762|Antique Violet Dark;3836|BA91AA|Grape Light;3835|946083|Grape Medium;3834|72375D|Grape Dark;154|572433|Grape Very Dark;211|E3CBE3|Lavender Light;210|C39FC3|Lavender Medium;209|A37BA7|Lavender Dark;208|835B8B|Lavender Very Dark;3837|6C3A6E|Lavender Ultra Dark;327|633666|Violet Dark;153|E6CCD9|Violet Very Light;554|DBB3CB|Violet Light;553|A3638B|Violet;552|803A6B|Violet  Medium;550|5C184E|Violet Very Dark;3747|D3D7ED|Blue Violet Very Light;341|B7BFDD|Blue Violet Light;156|A3AED1|Blue Violet Medium Light;340|ADA7C7|Blue Violet Medium;155|9891B6|Blue Violet Medium Dark;3746|776B98|Blue Violet Dark;333|5C5478|Blue Violet Very Dark;157|BBC3D9|Cornflower Blue Very Light;794|8F9CC1|Cornflower Blue Light;793|707DA2|Cornflower Blue Medium;3807|60678C|Cornflower Blue;792|555B7B|Cornflower Blue Dark;158|4C526E|Cornflower Blue  Very Dark;791|464563|Cornflower Blue Very Dark;3840|B0C0DA|Lavender Blue Light;3839|7B8EAB|Lavender Blue Medium;3838|5C7294|Lavender Blue Dark;800|C0CCDE|Delft Blue Pale;809|94A8C6|Delft Blue;799|748EB6|Delft Blue Medium;798|466A8E|Delft Blue Dark;797|13477D|Royal Blue;796|11416D|Royal Blue Dark;820|0E365C|Royal Blue Very Dark;162|DBECF5|Blue Ultra Very Light;827|BDDDED|Blue Very Light;813|A1C2D7|Blue Light;826|6B9EBF|Blue Medium;825|4781A5|Blue Dark;824|396987|Blue Very Dark;996|30C2EC|Electric Blue Medium;3843|14AAD0|Electric Blue;995|2696B6|Electric Blue Dark;3846|06E3E6|Turquoise Bright Light;3845|04C4CA|Turquoise Bright Medium;3844|12AEBA|Turquoise Bright Dark;159|C7CAD7|Blue Gray Light;160|999FB7|Blue Gray Medium;161|7880A4|Blue Gray;3756|EEFCFC|Baby Blue Ultra Very Light;775|D9EBF1|Baby Blue Very Light;3841|CDDFED|Baby Blue Pale;3325|B8D2E6|Baby Blue Light;3755|93B4CE|Baby Blue;334|739FC1|Baby Blue Medium;322|5A8FB8|Baby Blue Dark;312|35668B|Baby Blue Very Dark;803|2C597C|Baby Blue Ultra Very Dark;336|253B73|Navy Blue;823|213063|Navy Blue Dark;939|1B2853|Navy Blue Very Dark;3753|DBE2E9|Antique Blue Ultra Very Light;3752|C7D1DB|Antique Blue Very Light;932|A2B5C6|Antique Blue Light;931|6A859E|Antique Blue Medium;930|455C71|Antique Blue Dark;3750|384C5E|Antique Blue Very Dark;828|C5E8ED|Sky Blue Very Light;3761|ACD8E2|Sky Blue Light;519|7EB1C8|Sky Blue;518|4F93A7|Wedgewood Light;3760|3E85A2|Wedgewood Medium;517|3B768F|Wedgewood Dark;3842|32667C|Wedgewood Very Dark;311|1C5066|Wedgewood Ultra Very Dark;747|E5FCFD|Peacock Blue Very Light;3766|99CFD9|Peacock Blue Light;807|64ABBA|Peacock Blue;806|3D95A5|Peacock Blue Dark;3765|347F8C|Peacock Blue Very Dark;3811|BCE3E6|Turquoise Very Light;598|90C3CC|Turquoise Light;597|5BA3B3|Turquoise;3810|488E9A|Turquoise Dark;3809|3F7C85|Turquoise Vy Dark;3808|366970|Turquoise Ultra Very Dark;928|DDE3E3|Gray Green Very Light;927|BDCBCB|Gray Green Light;926|98AEAE|Gray Green Medium;3768|657F7F|Gray Green Dark;924|566A6A|Gray Green Vy Dark;3849|52B3A4|Teal Green Light;3848|559392|Teal Green Medium;3847|347D75|Teal Green Dark;964|A9E2D8|Sea Green Light;959|59C7B4|Sea Green Medium;958|3EB6A1|Sea Green Dark;3812|2F8C84|Sea Green Very Dark;3851|49B3A1|Green Bright Light;943|3D9384|Green Bright Medium;3850|378477|Green Bright Dark;993|90C0B4|Aquamarine Very Light;992|6FAE9F|Aquamarine Light;3814|508B7D|Aquamarine;991|477B6E|Aquamarine Dark;966|B9D7C0|Jade Ultra Very Light;564|A7CDAF|Jade Very Light;563|8FC098|Jade Light;562|53976A|Jade Medium;505|338362|Jade Green;3817|99C3AA|Celadon Green Light;3816|65A57D|Celadon Green;163|4D8361|Celadon Green Medium;3815|477759|Celadon Green Dark;561|2C6A45|Celadon Green VD;504|C4DECC|Blue Green Very Light;3813|B2D4BD|Blue Green Light;503|7BAC94|Blue Green Medium;502|5B9071|Blue Green;501|396F52|Blue Green Dark;500|044D33|Blue Green Very Dark;955|A2D6AD|Nile Green Light;954|88BA91|Nile Green;913|6DAB77|Nile Green Medium;912|1B9D6B|Emerald Green Light;911|189065|Emerald Green Medium;910|187E56|Emerald Green Dark;909|156F49|Emerald Green Very Dark;3818|115A3B|Emerald Green Ultra Very Dark;369|D7EDCC|Pistachio Green Very Light;368|A6C298|Pistachio Green Light;320|69885A|Pistachio Green Medium;367|617A52|Pistachio Green Dark;319|205F2E|Pistachio Grn Very Dark;890|174923|Pistachio Grn Ultra Very Dark;164|C8D8B8|Forest Green Light;989|8DA675|Forest Green;988|738B5B|Forest Green Medium;987|587141|Forest Green Dark;986|405230|Forest Green Very Dark;772|E4ECD4|Yellow Green Very Light;3348|CCD9B1|Yellow Green Light;3347|71935C|Yellow Green Medium;3346|406A3A|Hunter Green;3345|1B5915|Hunter Green Dark;895|1B5300|Hunter Green Very Dark;704|9ECF34|Chartreuse Bright;703|7BB547|Chartreuse;702|47A72F|Kelly Green;701|3F8F29|Green Light;700|07731B|Green Bright;699|056517|Green;907|C7E666|Parrot Green Light;906|7FB335|Parrot Green Medium;905|628A28|Parrot Green Dark;904|557822|Parrot Green Very Dark;472|D8E498|Avocado Green Ultra Light;471|AEBF79|Avocado Grn Very Light;470|94AB4F|Avocado Grn Light;469|72843C|Avocado Green;937|627133|Avocado Green Medium;936|4C5826|Avocado Green Very Dark;935|424D21|Avocado Green Dark;934|313919|Avocado Grn Black;523|ABB197|Fern Green Light;3053|9CA482|Green Gray;3052|889268|Green Gray Medium;3051|5F6648|Green Gray Dark;524|C4CDAC|Fern Green Very Light;522|969E7E|Fern Green;520|666D4F|Fern Green Dark;3364|83975F|Pine Green;3363|728256|Pine Green Medium;3362|5E6B47|Pine Green Dark;165|EFF4A4|Moss Green Very Light;3819|E0E868|Moss Green Light;166|C0C840|Moss Green Medium Light;581|A7AE38|Moss Green;580|888D33|Moss Green Dark;734|C7C077|Olive Green Light;733|BCB34C|Olive Green Medium;732|948C36|Olive Green;731|938B37|Olive Green Dark;730|827B30|Olive Green Very Dark;3013|B9B982|Khaki Green Light;3012|A6A75D|Khaki Green Medium;3011|898A58|Khaki Green Dark;372|CCB784|Mustard Light;371|BFA671|Mustard;370|B89D64|Mustard Medium;834|DBBE7F|Golden Olive Very Light;833|C8AB6C|Golden Olive Light;832|BD9B51|Golden Olive;831|AA8F56|Golden Olive Medium;830|8D784B|Golden Olive Dark;829|7E6B42|Golden Olive Very Dark;613|DCC4AA|Drab Brown Very Light;612|BC9A78|Drab Brown Light;611|967656|Drab Brown;610|796047|Drab Brown Dark;3047|E7D6C1|Yellow Beige Light;3046|D8BC9A|Yellow Beige Medium;3045|BC966A|Yellow Beige Dark;167|A77C49|Yellow Beige Very Dark;746|FCFCEE|Off White;677|F5ECCB|Old Gold Very Light;422|C69F7B|Hazelnut Brown Light;3828|B78B61|Hazelnut Brown;420|A07042|Hazelnut Brown Dark;869|835E39|Hazelnut Brown Very Dark;728|E4B468|Topaz;783|CE9124|Topaz Medium;782|AE7720|Topaz Dark;781|A26D20|Topaz Very Dark;780|94631A|Topaz Ultra Very Dark;676|E5CE97|Old Gold Light;729|D0A53E|Old Gold Medium;680|BC8D0E|Old Gold Dark;3829|A98204|Old Gold Vy Dark;3822|F6DC98|Straw Light;3821|F3CE75|Straw;3820|DFB65F|Straw Dark;3852|CD9D37|Straw Very Dark;445|FFFB8B|Lemon Light;307|FDED54|Lemon;973|FFE300|Canary Bright;444|FFD600|Lemon Dark;3078|FDF9CD|Golden Yellow Very Light;727|FFF1AF|Topaz Very Light;726|FDD755|Topaz Light;725|FFC840|Topaz Medium Light;972|FFB515|Canary Deep;745|FFE9AD|Yellow Pale Light;744|FFE793|Yellow Pale;743|FED376|Yellow Medium;742|FFBF57|Tangerine Light;741|FFA32B|Tangerine Medium;740|FF8B00|Tangerine;970|F78B13|Pumpkin Light;971|F67F00|Pumpkin;947|FF7B4D|Burnt Orange;946|EB6307|Burnt Orange Medium;900|D15807|Burnt Orange Dark;967|FFDED5|Apricot Very Light;3824|FECDC2|Apricot Light;3341|FCAB98|Apricot;3340|FF836F|Apricot Medium;608|FD5D35|Burnt Orange Bright;606|FA3203|Orange Red Bright;951|FFE2CF|Tawny Light;3856|FFD3B5|Mahogany Ultra Very Light;722|F7976F|Orange Spice Light;721|F27842|Orange Spice Medium;720|E55C1F|Orange Spice Dark;3825|FDBD96|Pumpkin Pale;922|E27323|Copper Light;921|C66218|Copper;920|AC5414|Copper Medium;919|A64510|Red Copper;918|82340A|Red Copper Dark;3770|FFEEE3|Tawny Vy Light;945|FBD5BB|Tawny;402|F7A777|Mahogany Very Light;3776|CF7939|Mahogany Light;301|B35F2B|Mahogany Medium;400|8F430F|Mahogany Dark;300|6F2F00|Mahogany Very Dark;3823|FFFDE3|Yellow Ultra Pale;3855|FAD396|Autumn Gold Light;3854|F2AF68|Autumn Gold Medium;3853|F29746|Autumn Gold Dark;3827|F7BB77|Golden Brown Pale;977|DC9C56|Golden Brown Light;976|C28142|Golden Brown Medium;3826|AD7239|Golden Brown;975|914F12|Golden Brown Dark;948|FEE7DA|Peach Very Light;754|F7CBBF|Peach Light;3771|F4BBA9|Terra Cotta Ultra Very Light;758|EEAA9B|Terra Cotta Very Light;3778|D98978|Terra Cotta Light;356|C56A5B|Terra Cotta Medium;3830|B95544|Terra Cotta;355|984436|Terra Cotta Dark;3777|863022|Terra Cotta Very Dark;3779|F8CAC8|Rosewood Ultra Very Light;3859|BA8B7C|Rosewood Light;3858|964A3F|Rosewood Medium;3857|68251A|Rosewood Dark;3774|F3E1D7|Desert Sand Very Light;950|EED3C4|Desert Sand Light;3064|C48E70|Desert Sand;407|BB8161|Desert Sand Medium;3773|B67552|Desert Sand Dark;3772|A06C50|Desert Sand Very Dark;632|875539|Desert Sand Ultra Very Dark;453|D7CECB|Shell Gray Light;452|C0B3AE|Shell Gray Medium;451|917B73|Shell Gray Dark;3861|A68881|Cocoa Light;3860|7D5D57|Cocoa;779|624B45|Cocoa Dark;712|FFFBEF|Cream;739|F8E4C8|Tan Ultra Very Light;738|ECCC9E|Tan Very Light;437|E4BB8E|Tan Light;436|CB9051|Tan;435|B87748|Brown Very Light;434|985E33|Brown Light;433|7A451F|Brown Medium;801|653919|Coffee Brown Dark;898|492A13|Coffee Brown Very Dark;938|361F0E|Coffee Brown Ultra Dark;3371|1E1108|Black Brown;543|F2E3CE|Beige Brown Ultra Very Light;3864|CBB69C|Mocha Beige Light;3863|A4835C|Mocha Beige Medium;3862|8A6E4E|Mocha Beige Dark;3031|4B3C2A|Mocha Brown Very Dark;B5200|FFFFFF|Snow White;Blanc|FCFBF8|White;3865|F9F7F1|Winter White;Ecru|F0EADA|Ecru;822|E7E2D3|Beige Gray Light;644|DDD8CB|Beige Gray Medium;642|A49878|Beige Gray Dark;640|857B61|Beige Gray Very Dark;3787|625D50|Brown Gray Dark;3021|4F4B41|Brown Gray Very Dark;3024|EBEAE7|Brown Gray Very Light;3023|B1AA97|Brown Gray Light;3022|8E9078|Brown Gray Medium;535|636458|Ash Gray Very Light;3033|E3D8CC|Mocha Brown Very Light;3782|D2BCA6|Mocha Brown Light;3032|B39F8B|Mocha Brown Medium;3790|7F6A55|Beige Gray Ultra Dark;3781|6B5743|Mocha Brown Dark;3866|FAF6F0|Mocha Brown Ultra Very Light;842|D1BAA1|Beige Brown Very Light;841|B69B7E|Beige Brown Light;840|9A7C5C|Beige Brown Medium;839|675541|Beige Brown Dark;838|594937|Beige Brown Very Dark;3072|E6E8E8|Beaver Gray Very Light;648|BCB4AC|Beaver Gray Light;647|B0A69C|Beaver Gray Medium;646|877D73|Beaver Gray Dark;645|6E655C|Beaver Gray Very Dark;844|484848|Beaver Gray Ultra Dark;762|ECECEC|Pearl Gray Very Light;415|D3D3D6|Pearl Gray;318|ABABAB|Steel Gray Light;414|8C8C8C|Steel Gray Dark;168|D1D1D1|Pewter Very Light;169|848484|Pewter Light;317|6C6C6C|Pewter Gray;413|565656|Pewter Gray Dark;3799|424242|Pewter Gray Very Dark;310|000000|Black;01|E3E3E6|White Tin;02|D7D7D8|Tin;03|B8B8BB|Tin Medium;04|AEAEB1|Tin Dark;05|E3CCBE|Driftwood Light;06|DCC6B8|Driftwood Medium Light;07|8F7B6E|Driftwood;08|6A5046|Driftwood Dark;09|55200E|Cocoa Very Dark;10|EDFED9|Tender Green Very Light;11|E2EDB5|Tender Green Light;12|CDD99A|Tender Green;13|BFF6E0|Nile Green Medium Light;14|D0FBB2|Apple Green Pale;15|D1EDA4|Apple Green;16|C9C258|Chartreuse Light;17|E5E272|Yellow Plum Light;18|D9D56D|Yellow Plum;19|F7C95F|Autumn Gold medium Light;20|F7AF93|Shrimp;21|D79982|Alizarin Light;22|BC604E|Alizarin;23|EDE2ED|Apple Blossom;24|E0D7EE|White Lavender;25|DAD2E9|Lavender Ultra Light;26|D7CAE6|Lavender Pale;27|F0EEF9|White Violet;28|9086A9|Eggplant Medium Light;29|674076|Eggplant;30|7D77A5|Blueberry Medium Light;31|50518D|Blueberry;32|4D2E8A|Blueberry Dark;33|9C599E|Fuschia;34|7D3064|Fuschia Dark;35|46052D|Fuschia Very Dark";
 var DMC_PALETTE = DMC_RAW.split(';').map(function(s){
@@ -696,7 +707,7 @@ var DMC_PALETTE = DMC_RAW.split(';').map(function(s){
 
 /* ===== 03_util.js ===== */
 /* ------------------------------------------------------------------
-   Small helpers: numbers, colour spaces (sRGB → CIELAB), ΔE2000,
+   Small helpers: numbers, color spaces (sRGB → CIELAB), ΔE2000,
    deterministic PRNG. No dependencies.
    ------------------------------------------------------------------ */
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -739,7 +750,7 @@ function labDist2(a, b) {
   return dl * dl + da * da + db * db;
 }
 
-/* CIEDE2000, used for the final snap of a cluster centre to a DMC thread */
+/* CIEDE2000, used for the final snap of a cluster center to a DMC thread */
 function ciede2000(lab1, lab2) {
   var L1 = lab1[0], a1 = lab1[1], b1 = lab1[2];
   var L2 = lab2[0], a2 = lab2[1], b2 = lab2[2];
@@ -847,7 +858,7 @@ var SYM_SHAPES = [
 var SYM_VARIANTS = [
   { key: 'stroke', label: 'outline' },   /* thin outline            */
   { key: 'fill',   label: 'solid' },     /* filled / bold strokes   */
-  { key: 'dot',    label: 'dot' }        /* outline + centre dot    */
+  { key: 'dot',    label: 'dot' }        /* outline + center dot    */
 ];
 
 var SYMBOL_COUNT = SYM_SHAPES.length * SYM_VARIANTS.length; /* 48 */
@@ -1122,7 +1133,7 @@ function sampleFloral() {
   petalRing(8, 132, 66, 132, 0, ['#fbe3e4', '#f0aeb4', '#d47f8b']);
   petalRing(5, 58, 46, 78, 0.5, ['#fdeeee', '#f5c2c6', '#dd95a0']);
 
-  /* centre */
+  /* center */
   var cg = x.createRadialGradient(438, 386, 6, 450, 400, 70);
   cg.addColorStop(0, '#f6d98a'); cg.addColorStop(0.7, '#e5b04a'); cg.addColorStop(1, '#b9812a');
   x.fillStyle = cg;
@@ -1149,9 +1160,9 @@ var SAMPLE_ART = { dog: sampleDog, cat: sampleCat, floral: sampleFloral };
 /* ===== 05_engine.js ===== */
 /* ------------------------------------------------------------------
    Pattern engine.
-   1. downsample the cropped photo to one colour per chart cell
+   1. downsample the cropped photo to one color per chart cell
    2. k-means in CIELAB (worker when possible, main thread otherwise)
-   3. snap every cluster centre to the nearest DMC thread (ΔE2000)
+   3. snap every cluster center to the nearest DMC thread (ΔE2000)
    4. non-destructive confetti merge (BFS on connected components)
 
    quantCore() is written so that its source text can be shipped to a
@@ -1205,7 +1216,7 @@ function quantCore(rgba, w, h, K, seed) {
   var tn = train.length;
 
   var kk = Math.min(K, nv);
-  /* unique-colour guard: if the picture has fewer distinct colours than K, we
+  /* unique-color guard: if the picture has fewer distinct colors than K, we
      still run K clusters and let duplicate DMC codes collapse afterwards. */
   var rand = rnd(seed || 12345);
   var cent = new Float32Array(kk * 3);
@@ -1291,7 +1302,7 @@ function quantCore(rgba, w, h, K, seed) {
   var centers = [];
   for (i = 0; i < kk; i++) {
     var lr = cent[i * 3], la = cent[i * 3 + 1], lb = cent[i * 3 + 2];
-    /* Lab → sRGB for the swatch colour */
+    /* Lab → sRGB for the swatch color */
     var fy2 = (lr + 16) / 116, fx2 = fy2 + la / 500, fz2 = fy2 - lb / 200;
     var inv = function (t) { return t * t * t > 0.008856451679 ? t * t * t : (t - 16 / 116) / 7.787037; };
     var X2 = inv(fx2) * 0.95047, Y2 = inv(fy2), Z2 = inv(fz2) * 1.08883;
@@ -1408,7 +1419,7 @@ function confettiMerge(cells, w, h, palCount, threshold) {
     }
     if (members.length > threshold) continue;
 
-    /* neighbour vote */
+    /* neighbor vote */
     for (var i = 0; i < palCount + 1; i++) hist[i] = 0;
     for (var mi = 0; mi < members.length; mi++) {
       var mi2 = members[mi], mx = mi2 % w, my = (mi2 / w) | 0;
@@ -1479,7 +1490,7 @@ async function buildPattern(rgba, gw, gh, K, confetti, seed, merge) {
   var centers = q.centers || [];
   var cells = q.cells;
 
-  /* snap centres to DMC, collapsing duplicates */
+  /* snap centers to DMC, collapsing duplicates */
   var palette = [];
   var centerToPal = new Int32Array(centers.length).fill(-1);
   for (var i = 0; i < centers.length; i++) {
@@ -1868,7 +1879,7 @@ function renderKitMockup(pat, title) {
   return c;
 }
 
-/* ---- Etsy listing kit #2: colour / fabric summary card ---- */
+/* ---- Etsy listing kit #2: color / fabric summary card ---- */
 function renderKitCard(pat, title, ct) {
   var W = 2000, H = 2000;
   var c = _newCanvas(W, H), x = c.getContext('2d');
@@ -2054,7 +2065,7 @@ function pdfSymbolOps(sym, x, yTop, size, weight) {
     if (path) ops += pdfColorFill(ink) + '\n' + path + 'f\n';
     if (lines) ops += pdfColorStroke(ink) + '\n' + N(lw * 2.6) + ' w\n' + lines + 'S\n';
     ops += '0 0 0 rg\n';
-    /* ensure the default fill colour is restored for later text */
+    /* ensure the default fill color is restored for later text */
   } else {
     ops += N(lw) + ' w\n' + path + (path ? 'S\n' : '');
     if (lines) ops += lines + 'S\n';
@@ -2196,7 +2207,7 @@ function pdfTitle(s) {
 }
 
 /* ---------- more patterns ---------- */
-/* QR code for the free converter. The matrix is a version 4 code (33 x 33
+/* QR code for the free converter. The matrix is a version 4 code (33 × 33
    modules, error correction M) for
    https://0227kkot-dev.github.io/craftshelf-studio/pattern/
    It is drawn as filled squares, so the PDF needs no extra image. */
@@ -2226,10 +2237,13 @@ async function buildPatternPdf(pat, opts) {
   var totalStitches = 0;
   for (var i = 0; i < pat.palette.length; i++) totalStitches += pat.palette[i].count;
 
+  var basic = opts.mode === 'basic';
   var zonesX = Math.ceil(pat.w / 40), zonesY = Math.ceil(pat.h / 40);
   var listPerPage = 30;
   var listPages = Math.ceil(pat.palette.length / listPerPage) || 1;
-  var totalPages = 1 + listPages + 1 + zonesX * zonesY + 1;
+  var totalPages = basic ? (1 + listPages + zonesX * zonesY + 1) : (1 + listPages + 1 + zonesX * zonesY + 1);
+  /* the basic PDF carries no page numbers */
+  var footer = function (n) { return basic ? '' : pdfFooter(n, totalPages, title); };
 
   var pages = [];
   var pageNo = 0;
@@ -2241,7 +2255,7 @@ async function buildPatternPdf(pat, opts) {
   cover += pdfText('PATTERN STUDIO', 40, 44, 11, true, '#f7e6dd');
   cover += pdfText('Cross-Stitch Pattern', 40, 78, 26, true, '#fffaf5');
   cover += pdfText(title.substr(0, 58), 40, 146, 15, true, '#2a241d');
-  cover += pdfText('Chart ' + pat.w + ' x ' + pat.h + ' stitches, ' + pat.palette.length + ' DMC colors, ' +
+  cover += pdfText('Chart ' + pat.w + ' × ' + pat.h + ' stitches, ' + pat.palette.length + ' DMC colors, ' +
     totalStitches.toLocaleString('en-US') + ' stitches total', 40, 168, 9, false, '#6d6355');
 
   /* preview image */
@@ -2258,13 +2272,14 @@ async function buildPatternPdf(pat, opts) {
   var infoY = im ? 566 : 220;
   var fi = fabricInfo(pat.w, pat.h, ct);
   var rows = [
-    ['Stitches', pat.w + ' x ' + pat.h],
+    ['Stitches', pat.w + ' × ' + pat.h],
     ['Threads', pat.palette.length + ' DMC colors'],
     ['Fabric', ct + ' count Aida'],
-    ['Stitched size', N(round2(fi.stitchedW)) + ' x ' + N(round2(fi.stitchedH)) + ' in  (' +
-      N(round2(fi.stitchedWCm)) + ' x ' + N(round2(fi.stitchedHCm)) + ' cm)'],
-    ['Fabric to cut', N(round2(fi.width)) + ' x ' + N(round2(fi.height)) + ' in with a 2 in border'],
-    ['Pages', totalPages + ' pages (cover, thread list, overview, ' + zonesX * zonesY + ' chart sheets)']
+    ['Stitched size', N(round2(fi.stitchedW)) + ' × ' + N(round2(fi.stitchedH)) + ' in  (' +
+      N(round2(fi.stitchedWCm)) + ' × ' + N(round2(fi.stitchedHCm)) + ' cm)'],
+    ['Fabric to cut', N(round2(fi.width)) + ' × ' + N(round2(fi.height)) + ' in with a 2 in border'],
+    ['Pages', basic ? (totalPages + ' pages (cover, thread list, ' + zonesX * zonesY + ' chart sheets, tool page)')
+                    : (totalPages + ' pages (cover, thread list, overview map, ' + zonesX * zonesY + ' chart sheets, tool page)')]
   ];
   for (var r = 0; r < rows.length; r++) {
     cover += pdfText(rows[r][0].toUpperCase(), 40, infoY + r * 19, 7.5, true, '#8a8478');
@@ -2273,8 +2288,10 @@ async function buildPatternPdf(pat, opts) {
   cover += pdfRect(40, 700, PAGE_W - 80, 72, '#f7f4ec', '#e4ded2', 0.6);
   cover += pdfText('How to use this chart', 50, 718, 8, true, '#4d453a');
   cover += pdfText('Each symbol is one stitch. The thread list on the next page maps every symbol to a DMC number,', 50, 734, 7.5, false, '#5f584c');
-  cover += pdfText('stitch count and estimated skeins. Chart sheets are 40 x 40 with a 2-stitch shaded overlap.', 50, 748, 7.5, false, '#5f584c');
-  cover += pdfText('Work the sheets in reading order; stitch the shaded edge stitches only once.', 50, 762, 7.5, false, '#5f584c');
+  cover += pdfText('stitch count and estimated skeins. The thread list follows this page.', 50, 748, 7.5, false, '#5f584c');
+  cover += pdfText(basic
+    ? 'Chart sheets are 40 × 40, so every cell and symbol stays readable on paper.'
+    : 'Chart sheets are 40 × 40 with a 2-stitch shaded overlap. Work them in reading order.', 50, 762, 7.5, false, '#5f584c');
   cover += pdfText(DISCLAIMER.substr(0, 108), 40, PAGE_H - 56, 6.5, false, '#8a8478');
   cover += pdfText(DISCLAIMER.substr(108), 40, PAGE_H - 46, 6.5, false, '#8a8478');
   pages.push({ ops: cover, images: im ? [im] : [] });
@@ -2324,18 +2341,28 @@ async function buildPatternPdf(pat, opts) {
       ops += pdfText('20% waste allowance added. One 8 m 6-strand skein split into ' + strands + ' strands gives ' +
         N(800 * (6 / strands)) + ' cm of working thread; buy the SKEINS column.', 50, ny + 42, 7.5, false, '#5f584c');
       ops += pdfText('Total stitches: ' + totalStitches.toLocaleString('en-US') + ', Fabric to cut: ' +
-        N(round2(fi.width)) + ' x ' + N(round2(fi.height)) + ' in (with a 2 in border).', 50, ny + 54, 7.5, false, '#5f584c');
-      ops += pdfText('Colors are matched perceptually (CIELAB, dE2000) to a 489-colour DMC table. Always check against a real thread card.', 50, ny + 66, 7.5, false, '#5f584c');
+        N(round2(fi.width)) + ' × ' + N(round2(fi.height)) + ' in (with a 2 in border).', 50, ny + 54, 7.5, false, '#5f584c');
+      ops += pdfText('Colors are matched perceptually (CIELAB, dE2000) to a 489-color DMC table. Always check against a real thread card.', 50, ny + 66, 7.5, false, '#5f584c');
     }
-    ops += pdfFooter(pageNo, totalPages, title);
+    ops += footer(pageNo);
     pages.push({ ops: ops, images: [] });
   }
 
+  if (basic) {
+    /* ---------- clean 40 × 40 split, no overlap, no map, no page numbers ---------- */
+    for (var sry = 0; sry < zonesY; sry++) {
+      for (var scx = 0; scx < zonesX; scx++) {
+        pageNo++;
+        var simpleSheet = pdfChartSheet(pat, title, sry, scx, zonesX, zonesY, pageNo, totalPages, true);
+        pages.push({ ops: simpleSheet, images: [] });
+      }
+    }
+  } else {
   /* ---------- overview map ---------- */
   pageNo++;
   var ov = '';
   ov += pdfText('Overview map', 40, 44, 16, true, '#2a241d');
-  ov += pdfText('Every 40 x 40 sheet at a glance, cells are not readable at this size, use the sheets that follow', 40, 60, 8, false, '#6d6355');
+  ov += pdfText('Every 40 × 40 sheet at a glance, cells are not readable at this size, use the sheets that follow', 40, 60, 8, false, '#6d6355');
   var mapTop = 90, mapMaxW = PAGE_W - 120, mapMaxH = PAGE_H - 220;
   var mcell = Math.min(mapMaxW / pat.w, mapMaxH / pat.h);
   var mapW = pat.w * mcell, mapH = pat.h * mcell;
@@ -2366,8 +2393,8 @@ async function buildPatternPdf(pat, opts) {
     }
   }
   ov += pdfText('Chart sheets follow in reading order: left to right, top to bottom.', 40, PAGE_H - 90, 8, false, '#6d6355');
-  ov += pdfText('Each sheet covers 40 x 40 stitches and repeats the 2 stitches along every shared edge (shaded grey).', 40, PAGE_H - 76, 8, false, '#6d6355');
-  ov += pdfFooter(pageNo, totalPages, title);
+  ov += pdfText('Each sheet covers 40 × 40 stitches and repeats the 2 stitches along every shared edge (shaded gray).', 40, PAGE_H - 76, 8, false, '#6d6355');
+  ov += footer(pageNo);
   pages.push({ ops: ov, images: [] });
 
   /* ---------- chart sheets ---------- */
@@ -2377,6 +2404,7 @@ async function buildPatternPdf(pat, opts) {
       var sheet = pdfChartSheet(pat, title, ry, cxi, zonesX, zonesY, pageNo, totalPages);
       pages.push({ ops: sheet, images: [] });
     }
+  }
   }
 
 
@@ -2396,7 +2424,7 @@ async function buildPatternPdf(pat, opts) {
   mo += drawQrPdf(60, 308, 162);
   mo += pdfText('Scan with a phone', 248, 356, 12, true, '#2a241d');
   mo += pdfText('0227kkot-dev.github.io/craftshelf-studio/pattern/', 248, 380, 9.5, true, '#a94f30');
-  mo += pdfText('Free up to 150x150. A larger print PDF is a one-time 4 USD license.', 248, 400, 9, false, '#5f584c');
+  mo += pdfText('Free up to 300 × 300, with the editor, the PNG and the basic PDF. The Pro PDF adds overlap, page numbers and the map.', 248, 400, 8, false, '#5f584c');
 
   mo += pdfLine(40, 566, PAGE_W - 40, 566, '#e4ded2', 0.6);
   mo += pdfText('This tool is free and ad-free. If it saved you an evening, a 3 USD coffee keeps it that way.', 40, 596, 9.5, false, '#5f584c');
@@ -2404,7 +2432,7 @@ async function buildPatternPdf(pat, opts) {
 
   mo += pdfText(DISCLAIMER.substr(0, 108), 40, PAGE_H - 56, 6.5, false, '#8a8478');
   mo += pdfText(DISCLAIMER.substr(108), 40, PAGE_H - 46, 6.5, false, '#8a8478');
-  mo += pdfFooter(pageNo, totalPages, title);
+  mo += footer(pageNo);
   pages.push({ ops: mo, images: [] });
 
   return await assemblePdf(pages);
@@ -2416,25 +2444,25 @@ function pdfSymCell(pidx, x, yTop, size) {
   return pdfSymbolOps(sym, x, yTop, size, 0.85);
 }
 
-function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
+function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages, simple) {
   var y0 = rz * 40, x0 = cz * 40;
   var y1 = Math.min(pat.h, y0 + 40), x1 = Math.min(pat.w, x0 + 40);
-  var oy0 = Math.max(0, y0 - 2), ox0 = Math.max(0, x0 - 2);
-  var oy1 = Math.min(pat.h, y1 + 2), ox1 = Math.min(pat.w, x1 + 2);
+  var oy0 = simple ? y0 : Math.max(0, y0 - 2), ox0 = simple ? x0 : Math.max(0, x0 - 2);
+  var oy1 = simple ? y1 : Math.min(pat.h, y1 + 2), ox1 = simple ? x1 : Math.min(pat.w, x1 + 2);
 
   var label = 'R' + (rz + 1) + '-C' + (cz + 1);
   var s = '';
   s += pdfText('Chart sheet ' + label, 40, 40, 15, true, '#2a241d');
   s += pdfText('Rows ' + (y0 + 1) + '-' + y1 + ', Columns ' + (x0 + 1) + '-' + x1 +
-    ', ' + (x1 - x0) + ' x ' + (y1 - y0) + ' stitches, 2-stitch overlap shaded', 40, 56, 8, false, '#6d6355');
-  s += pdfTextRight('Sheet ' + pageNo + ' of ' + totalPages, PAGE_W - 40, 40, 8, false, '#8a8478');
+    ', ' + (x1 - x0) + ' × ' + (y1 - y0) + ' stitches' + (simple ? '' : ', 2-stitch overlap shaded'), 40, 56, 8, false, '#6d6355');
+  if (!simple) s += pdfTextRight('Sheet ' + pageNo + ' of ' + totalPages, PAGE_W - 40, 40, 8, false, '#8a8478');
 
   var gridTop = 108;
   var colsN = ox1 - ox0, rowsN = oy1 - oy0;
   var cell = Math.min((PAGE_W - 40 - 74 - 30) / colsN, (PAGE_H - gridTop - 168) / rowsN, 34);
   var gw = colsN * cell, gh = rowsN * cell;
   var gridLeft = Math.max(74, 40 + (PAGE_W - 80 - gw) / 2);
-  /* centre small sheets, and keep the key box on the page */
+  /* center small sheets, and keep the key box on the page */
   if (gh < 470) gridTop = Math.max(108, (PAGE_H - gh) / 2 - 34);
   if (gridTop + gh + 78 > PAGE_H - 48) gridTop = PAGE_H - 48 - 78 - gh;
 
@@ -2446,7 +2474,7 @@ function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
       var p = pat.palette[c];
       var inZone = (x >= x0 && x < x1 && y >= y0 && y < y1);
       var px = gridLeft + (x - ox0) * cell, py = gridTop + (y - oy0) * cell;
-      s += pdfRect(px, py, cell + 0.2, cell + 0.2, inZone ? tintHex(p.hex, 0.66) : '#ecebe7', null);
+      s += pdfRect(px, py, cell + 0.2, cell + 0.2, inZone ? tintHex(p.hex, 0.66) : '#d9d4c8', null);
       s += pdfSymbolOps(symbolOf(c), px, py, cell, inZone ? 1 : 1);
     }
   }
@@ -2513,9 +2541,9 @@ function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
   /* key */
   var ky = gridTop + gh + 34;
   s += pdfRect(40, ky, PAGE_W - 80, 40, '#f7f4ec', '#e4ded2', 0.5);
-  s += pdfText('Grey cells along the edge repeat the neighbouring sheet, so stitch them once.', 48, ky + 15, 7.5, false, '#4d453a');
+  s += pdfText(simple ? 'Each sheet is a clean 40 × 40 split of the chart, with no repeated edge.' : 'Gray cells along the edge repeat the neighboring sheet, so stitch them once.', 48, ky + 15, 7.5, false, '#4d453a');
   s += pdfText('Heavy lines every 10 stitches. Numbers run along the top and left of the sheet.', 48, ky + 28, 7.5, false, '#4d453a');
-  s += pdfFooter(pageNo, totalPages, title);
+  if (!simple) s += pdfFooter(pageNo, totalPages, title);
   return s;
 }
 
@@ -2523,13 +2551,13 @@ function pdfChartSheet(pat, title, rz, cz, zonesX, zonesY, pageNo, totalPages) {
 /* ------------------------------------------------------------------
    UI: state, wiring, rendering loop, editing, project files, export.
    ------------------------------------------------------------------ */
-var MAX_GRID = 200, MAX_COLORS = 48;
-var FREE_LIMIT = 150;
+var MAX_GRID = 300, MAX_COLORS = 48;
+var PRO_URL = 'https://kkotthreads.gumroad.com/l/cross-stitch-studio';
 var PRO_PRODUCT_ID = 'vf4HqqPekRQgmwDRLFYAnw==';
 var PRO_PERMALINK = 'cross-stitch-studio';
 var PRO_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 var LS_PRO = 'stitchstudio.pro.v1';
-var FREE_LINE = 'Free up to 150x150. Large-format PDF: one-time $4, yours forever.';
+var FREE_LINE = 'Free: convert, edit and print charts up to 300 × 300. Pro ($4, one-time): page overlap, page numbers, a full-chart map page, and save/resume your project.';
 var SUPPORT_URL = 'https://buymeacoffee.com/kkotthreads';
 var NOTE_ASSUMPTION = ' Estimate for 14-count, 2 strands, full cross stitches only, 24 m of working thread per skein, 20% extra. Backstitch, half stitches and waste vary. Large PDFs work best on a computer.';
 var LS_AUTO = 'stitchstudio.autosave.v1';
@@ -2540,7 +2568,7 @@ function track(name) {
   try { if (window.csTrack) window.csTrack(name); } catch (e) {}
 }
 var manualGenerate = false;
-var _largeTracked = false;
+var proPending = null;
 
 var $ = function (sel) { return document.querySelector(sel); };
 var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
@@ -2732,15 +2760,15 @@ function drawSplit(ctx2, pat, g) {
 function updateStatus() {
   var l = $('#statusLeft'), r = $('#statusRight');
   if (S.imgName) {
-    l.textContent = S.imgName + (S.pattern ? ', ' + S.pattern.w + '×' + S.pattern.h + ' stitches' : '');
+    l.textContent = S.imgName + (S.pattern ? ', ' + S.pattern.w + ' × ' + S.pattern.h + ' stitches' : '');
   } else if (S.pattern) {
-    l.textContent = S.pattern.w + '×' + S.pattern.h + ' stitches (restored project)';
+    l.textContent = S.pattern.w + ' × ' + S.pattern.h + ' stitches (restored project)';
   } else {
     l.textContent = 'No image yet';
   }
   if (S.pattern) {
     var n = S.pattern.palette.length;
-    r.textContent = S.pattern.w + '×' + S.pattern.h + ', ' + n + ' thread' + (n === 1 ? '' : 's');
+    r.textContent = S.pattern.w + ' × ' + S.pattern.h + ', ' + n + ' thread' + (n === 1 ? '' : 's');
   } else {
     r.textContent = '';
   }
@@ -2794,7 +2822,7 @@ function updateImageMeta() {
   var el = $('#imgMeta');
   if (!S.imgCanvas) { el.innerHTML = '<b>No image yet</b>Use a sample below, or upload your own photo.'; return; }
   el.innerHTML = '<b>' + escapeHtml(S.imgName) + '</b>' +
-    S.imgCanvas.width + '×' + S.imgCanvas.height + ' px, crop ' + S.aspect.toUpperCase();
+    S.imgCanvas.width + ' × ' + S.imgCanvas.height + ' px, crop ' + S.aspect.toUpperCase();
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
@@ -2894,12 +2922,8 @@ async function generate() {
     updateZoomLabel();
     saveAutosave();
     if (manualGenerate) { manualGenerate = false; track('pattern-generate'); }
-    if (!_largeTracked && (gw > FREE_LIMIT || gh > FREE_LIMIT)) {
-      _largeTracked = true;
-      track('large-chart-try');
-    }
     var dt = Math.round(performance.now() - t0);
-    toast(gw + '×' + gh + ', ' + res.palette.length + ' colors, ' + dt + ' ms');
+    toast(gw + ' × ' + gh + ', ' + res.palette.length + ' colors, ' + dt + ' ms');
   } catch (err) {
     console.error(err);
     toast('Pattern generation failed: ' + (err && err.message ? err.message : err), true);
@@ -3335,12 +3359,13 @@ async function exportPng() {
   toast('PNG exported at 2400 px');
 }
 
-async function exportPdf() {
+async function exportPdf(mode) {
+  var basic = mode === 'basic';
   if (!S.pattern) { toast('Generate a pattern first.'); return; }
   if (S.busy) return;
   S.busy = true;
-  track('pattern-pdf');
-  showProgress('Composing print PDF…');
+  track(basic ? 'pattern-pdf' : 'pro-pdf');
+  showProgress(basic ? 'Composing the basic PDF…' : 'Composing the Pro print PDF…');
   setProgress(0.1);
   try {
     var pat = S.pattern;
@@ -3362,11 +3387,12 @@ async function exportPdf() {
     var packed = await deflateBytes(rgb);
     var image = { w: 640, h: 640, rgb: rgb, _stream: packed || rgb };
     var bytes = await buildPatternPdf(pat, {
-      title: S.imgName, ct: S.fabric, strands: 2, image: image
+      title: S.imgName, ct: S.fabric, strands: 2, image: image, mode: basic ? 'basic' : 'pro'
     });
     setProgress(0.95);
-    downloadBlob(new Blob([bytes], { type: 'application/pdf' }), safeName(S.imgName) + '-chart.pdf');
-    toast('PDF exported, ' + (bytes.length / 1024 / 1024).toFixed(2) + ' MB');
+    downloadBlob(new Blob([bytes], { type: 'application/pdf' }),
+      safeName(S.imgName) + (basic ? '-basic-chart.pdf' : '-print-pro.pdf'));
+    toast((basic ? 'Basic PDF' : 'Pro print PDF') + ' exported, ' + (bytes.length / 1024 / 1024).toFixed(2) + ' MB');
   } catch (e) {
     console.error(e);
     toast('PDF export failed: ' + (e.message || e), true);
@@ -3408,38 +3434,35 @@ function updatePlanUI() {
   $('#gridWVal').textContent = S.gw; $('#gridHVal').textContent = S.gh;
   $('#gridRange').value = S.gw;
   $('#kRange').value = S.K; $('#kVal').textContent = S.K;
-  $('#limitNote').textContent = FREE_LINE + ' Up to 200 × 200 stitches and 48 DMC colors.';
+  $('#limitNoteText').textContent = FREE_LINE;
   updateFabricLabel();
 }
 
 function updateExports() {
   $('#btnPng').disabled = !S.pattern;
+  $('#btnBasicPdf').disabled = !S.pattern;
   if (S.pattern) $('#btnPng').textContent = 'Download PNG (2400 px)';
   refreshPlan();
 }
 
-/* ---------------- large-format PDF license ---------------- */
-function isLargeChart() {
-  return !!(S.pattern && (S.pattern.w > FREE_LIMIT || S.pattern.h > FREE_LIMIT));
-}
+/* ---------------- Pro license: tiled PDF, project save ---------------- */
 function hasPro() { return !!readStore(LS_PRO); }
 
 function refreshPlan() {
   var unlocked = hasPro();
   var badge = $('#planBadge');
   if (badge) {
-    badge.textContent = unlocked ? 'Large PDF unlocked' : 'Free up to 150 x 150';
+    badge.textContent = unlocked ? 'Pro unlocked' : 'Free up to 300 × 300';
     badge.className = 'badge ' + (unlocked ? 'pro' : 'free');
   }
+  var save = $('#btnSaveJson');
+  if (save) save.textContent = 'Save project (.json)' + (unlocked ? '' : ' (Pro)');
   var gate = $('#pdfGate');
   if (!gate) return;
-  if (!isLargeChart()) { gate.hidden = true; return; }
-  gate.hidden = false;
-  if (unlocked) {
-    gate.textContent = 'Large-format PDF unlocked in this browser. ' + S.pattern.w + ' x ' + S.pattern.h + ' stitches.';
-  } else {
-    gate.textContent = 'This chart is ' + S.pattern.w + ' x ' + S.pattern.h + ' stitches. The print PDF takes the one-time $4 license. The PNG and the editor stay free.';
-  }
+  gate.innerHTML = 'Tiled print PDF with 2-stitch overlap, page numbers and the map page, plus project save: one-time $4, no subscription. ' +
+    (unlocked
+      ? 'Unlocked in this browser.'
+      : '<a href="' + PRO_URL + '" target="_blank" rel="noopener" data-gc="pro-buy-click">See the $4 license on Gumroad</a>');
 }
 
 var _proMsgTimer = null;
@@ -3453,23 +3476,30 @@ function proMsg(text, isErr) {
   if (!isErr && text) _proMsgTimer = setTimeout(function () { el.hidden = true; }, 6000);
 }
 
-function openProModal() {
+function openProModal(reason) {
   var m = $('#proModal');
   if (!m) return;
+  proPending = reason || null;
   var size = $('#proSize');
-  if (size) size.textContent = S.pattern ? (S.pattern.w + ' x ' + S.pattern.h + ' stitches') : 'large format';
+  if (size) size.textContent = S.pattern ? ('for your ' + S.pattern.w + ' × ' + S.pattern.h + ' chart') : 'for any chart';
   proMsg('');
   m.hidden = false;
   track('pro-modal-open');
   setTimeout(function () { var k = $('#proKey'); if (k) k.focus(); }, 60);
 }
 
-function closeProModal() { var m = $('#proModal'); if (m) m.hidden = true; }
+function closeProModal() { var m = $('#proModal'); if (m) m.hidden = true; proPending = null; }
 
-function requestPdf() {
+function requestTiledPdf() {
   if (!S.pattern) { toast('Generate a pattern first.'); return; }
-  if (isLargeChart() && !hasPro()) { openProModal(); return; }
-  exportPdf();
+  if (!hasPro()) { track('tiled-pdf-try'); openProModal('pdf'); return; }
+  exportPdf('pro');
+}
+
+function requestSaveProject() {
+  if (!S.pattern) { toast('Generate a pattern first.'); return; }
+  if (!hasPro()) { track('project-save-try'); openProModal('save'); return; }
+  saveJsonFile();
 }
 
 async function verifyProKey() {
@@ -3490,10 +3520,12 @@ async function verifyProKey() {
     if (data && data.success && !refunded) {
       store(LS_PRO, key);
       track('pro-unlock-success');
+      var pending = proPending;
       closeProModal();
       refreshPlan();
-      toast('Large-format PDF unlocked. Building the PDF…');
-      exportPdf();
+      if (pending === 'pdf') { proPending = null; toast('Pro unlocked. Building the Pro print PDF…'); exportPdf('pro'); }
+      else if (pending === 'save') { proPending = null; toast('Pro unlocked. Saving the project file…'); saveJsonFile(); }
+      else { toast('Pro unlocked in this browser.'); }
     } else {
       proMsg('That key did not work. Check it against the Gumroad receipt.', true);
     }
@@ -3663,7 +3695,7 @@ function wire() {
   canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-  $('#btnSaveJson').addEventListener('click', saveJsonFile);
+  $('#btnSaveJson').addEventListener('click', requestSaveProject);
   $('#btnLoadJson').addEventListener('click', function () { $('#jsonInput').click(); });
   $('#jsonInput').addEventListener('change', function () {
     if (this.files && this.files[0]) loadJsonFile(this.files[0]);
@@ -3671,7 +3703,8 @@ function wire() {
   });
 
   $('#btnPng').addEventListener('click', exportPng);
-  $('#btnPdf').addEventListener('click', requestPdf);
+  $('#btnBasicPdf').addEventListener('click', function () { exportPdf('basic'); });
+  $('#btnPdf').addEventListener('click', requestTiledPdf);
   $('#btnKit').addEventListener('click', exportKit);
 
   var proModal = $('#proModal');
@@ -3732,7 +3765,7 @@ window.STITCH = {
   setMerge: function (v) { S.merge = Number(v); $('#merge').value = S.merge; $('#mergeVal').textContent = Number(v).toFixed(1); },
   mergeSimilarColors: mergeSimilarColors,
   exportPng: exportPng,
-  exportPdf: exportPdf,
+  exportPdf: function (mode) { if (mode === 'basic') exportPdf('basic'); else requestTiledPdf(); },
   exportKit: exportKit,
   saveProject: projectObject,
   loadProject: function (obj) { applyProject(obj); },
@@ -3769,11 +3802,13 @@ document.addEventListener('DOMContentLoaded', wire);
 (function () {
   var TITLES = {
     'pattern-generate': 'Pattern generated',
-    'pattern-pdf': 'Print PDF exported',
-    'large-chart-try': 'Large chart converted',
-    'pro-modal-open': 'Large PDF license modal open',
-    'pro-buy-click': 'Large PDF license checkout open',
-    'pro-unlock-success': 'Large PDF license unlocked',
+    'pattern-pdf': 'Basic PDF exported',
+    'pro-pdf': 'Pro print PDF exported',
+    'tiled-pdf-try': 'Tiled print PDF clicked without a license',
+    'project-save-try': 'Project save clicked without a license',
+    'pro-modal-open': 'Pro license modal open',
+    'pro-buy-click': 'Pro license checkout open',
+    'pro-unlock-success': 'Pro license unlocked',
     'promo-coffee': 'Coffee page open'
   };
   var pending = [];

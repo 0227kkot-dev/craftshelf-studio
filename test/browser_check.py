@@ -339,8 +339,15 @@ def run():
                 check(not aerr, f"app has no JavaScript exceptions: {label}",
                       " | ".join(aerr)[:300])
                 limit = apage.locator("#limitNote").inner_text()
-                check("150" in limit and "$4" in limit and "200" in limit and "48" in limit,
-                      f"app states the free size, the $4 PDF and the full limit: {label}", limit)
+                check("300" in limit and "$4" in limit and "Pro" in limit and "one-time" in limit,
+                      f"app states the free range, the Pro price and the full limit: {label}", limit)
+                check(apage.locator("#btnBasicPdf").count() == 1
+                      and "Basic PDF" in apage.locator("#btnBasicPdf").inner_text(),
+                      f"the basic PDF button is free and named: {label}")
+                check("Tiled Print PDF" in apage.locator("#btnPdf").inner_text(),
+                      f"the tiled PDF button names Pro: {label}")
+                check(apage.locator("#btnSaveJson").inner_text().endswith("(Pro)"),
+                      f"project save is marked Pro: {label}")
                 check(apage.locator("#proModal").is_hidden(),
                       f"the license modal starts closed: {label}")
                 check(apage.locator("#btnUnlockTop").count() == 0,
@@ -351,6 +358,19 @@ def run():
                       f"app has the photo input: {label}")
                 check(apage.locator("#btnPng").count() == 1,
                       f"app has the PNG export: {label}")
+                shot = apage.eval_on_selector(
+                    "#proModal img",
+                    "e => ({w: e.naturalWidth, h: e.naturalHeight, shown: getComputedStyle(e).display})")
+                check(shot["w"] > 0 and shot["h"] > 0,
+                      f"the Pro modal preview image loads: {label}", str(shot))
+                apage.evaluate("() => { document.querySelector('#proModal').hidden = false; }")
+                apage.wait_for_timeout(150)
+                box = apage.eval_on_selector("#proModal img", "e => e.getBoundingClientRect()")
+                check(box["width"] > 60 and box["height"] > 60,
+                      f"the Pro modal shows the preview at a readable size: {label}",
+                      f"{box['width']:.0f}x{box['height']:.0f}")
+                apage.evaluate("() => { document.querySelector('#proModal').hidden = true; }")
+
                 sw = apage.evaluate("() => document.documentElement.scrollWidth")
                 check(sw <= width + 1, f"app has no sideways scroll: {label}",
                       f"scrollWidth {sw} vs viewport {width}")

@@ -39,6 +39,8 @@ BANNED_WORDS = ["ai", "bot", "bots", "automated", "automation", "automatic"]
 HANGUL = re.compile(r"[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]")
 PHONE = re.compile(r"\b0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b")
 BRAND = "CraftShelf Studio"
+FREE_COPY = ("Free: convert, edit and print charts up to 300 × 300. Pro ($4, one-time): "
+             "page overlap, page numbers, a full-chart map page, and save/resume your project.")
 CONTACT = "paperkit615@gmail.com"
 PERSONAL = ("0227kkot+", "0227kkot@", "Hongseong", "kkot0227")
 
@@ -354,8 +356,7 @@ def main():
         check(closed not in hub_raw, f"hub drops the closed offer: {closed}")
     for gone in ("cozy-animal", "$5.99", "FIRST30", "animal patterns"):
         check(gone not in hub_raw, f"hub drops the animal pattern offer: {gone}")
-    check("Free up to 150x150. Large-format PDF: one-time $4, yours forever." in hub_raw,
-          "hub states the free size and the $4 large-format PDF")
+    check(FREE_COPY in hub_raw, "hub states the free range and the Pro features")
     for needle in ("Pattern Studio", "free", "quiz", "coffee"):
         check(needle.lower() in hub.text.lower(), f"hub mentions: {needle}")
 
@@ -408,11 +409,10 @@ def main():
     check(BUNDLE_GUMROAD not in pattern_raw and "$5.99" not in pattern_raw
           and "FIRST30" not in pattern_raw,
           "pattern page carries no animal pattern offer")
-    check("Free up to 150x150. Large-format PDF: one-time $4, yours forever." in pattern_raw,
-          "pattern page states the free size and the $4 large-format PDF")
-    for needle in ["free", "no account", "no upload", "200 x 200", "48 DMC",
+    check(FREE_COPY in pattern_raw, "pattern page states the free range and the Pro features")
+    for needle in ["free", "no account", "no upload", "300 × 300", "48 DMC",
                    "similar color merge", "Confetti", "cell editing", "skein",
-                   "489", "CIELAB", "print-ready PDF", "40 x 40", "Pattern Keeper"]:
+                   "489", "CIELAB", "print-ready PDF", "40 × 40", "Pattern Keeper"]:
         check(needle.lower() in ptext.lower(), f"pattern page mentions: {needle}")
     check("$19" not in pattern_raw and "PRO" not in pattern_raw,
           "pattern page carries no paywall")
@@ -427,29 +427,45 @@ def main():
           "pattern page carries the brand and the page name")
 
     app_raw = read(APP)
-    check("var MAX_GRID = 200, MAX_COLORS = 48;" in app_raw,
-          "the converter is open to 200 stitches and 48 colors")
-    check("Up to 200 × 200 stitches and 48 DMC colors." in app_raw,
+    check("var MAX_GRID = 300, MAX_COLORS = 48;" in app_raw,
+          "the converter is open to 300 stitches and 48 colors")
+    check("Up to 300 × 300 stitches and 48 DMC colors." in app_raw,
           "the panel states the full limit")
     check("var maxPx = 2400;" in app_raw,
           "the PNG exports at 2400 px without a plan check")
-    check("var FREE_LIMIT = 150;" in app_raw
-          and "var PRO_PRODUCT_ID = 'vf4HqqPekRQgmwDRLFYAnw==';" in app_raw,
-          "the large-format gate starts above 150 stitches for the $4 product")
+    check("var PRO_PRODUCT_ID = 'vf4HqqPekRQgmwDRLFYAnw==';" in app_raw
+          and "var PRO_URL = 'https://kkotthreads.gumroad.com/l/cross-stitch-studio';" in app_raw,
+          "the Pro gate names the $4 product and its Gumroad page")
+    check('id="btnBasicPdf"' in app_raw and "Basic PDF (Free)" in app_raw,
+          "the free basic PDF has its own button")
+    check("Tiled Print PDF (Pro)" in app_raw and "function requestTiledPdf(" in app_raw,
+          "the tiled print PDF is the Pro button")
+    check("track('tiled-pdf-try')" in app_raw and "track('project-save-try')" in app_raw,
+          "both Pro buttons count the free attempt")
+    check("function requestSaveProject(" in app_raw and "if (!hasPro()) { track('project-save-try')" in app_raw,
+          "project save is gated, and load stays open")
+    check("mode: basic ? 'basic' : 'pro'" in app_raw,
+          "the PDF writer takes a basic or a Pro mode")
+    check("if (!simple) s += pdfFooter" in app_raw
+          and "if (!simple) s += pdfTextRight('Sheet '" in app_raw,
+          "the basic PDF carries no page numbers")
+    check("var oy0 = simple ? y0 : Math.max(0, y0 - 2)" in app_raw,
+          "the basic PDF splits without the 2-stitch overlap")
+    check('src="../assets/pro-pdf-preview.png"' in app_raw,
+          "the Pro modal shows a sample of the Pro PDF page")
     check("https://api.gumroad.com/v2/licenses/verify" in app_raw,
           "the gate verifies a license with Gumroad")
     check("form.set('product_id', PRO_PRODUCT_ID);" in app_raw,
           "the verify request names the product id")
     check("https://kkotthreads.gumroad.com/l/cross-stitch-studio" in app_raw,
           "the buy button opens the $4 product")
-    check("Free up to 150x150. Large-format PDF: one-time $4, yours forever." in app_raw,
-          "the app states the free size and the $4 large-format PDF")
+    check(FREE_COPY in app_raw, "the app states the free range and the Pro features")
     check("stitchstudio.pro.v1" in app_raw,
           "an unlocked key is kept in this browser")
     check("S.pro" not in app_raw and "STITCH-PRO-26" not in app_raw
           and "Unlock PRO" not in app_raw,
           "the old access code gate is gone")
-    check("DMC Six-Strand Embroidery Floss palette: 489 colours" in app_raw,
+    check("DMC Six-Strand Embroidery Floss palette: 489 colors" in app_raw,
           "the palette really holds 489 DMC threads")
     check("function mergeSimilarColors(" in app_raw and "ciede2000(palette[a].lab, palette[b].lab)" in app_raw,
           "similar color merge works in CIELAB with CIEDE2000")
@@ -514,7 +530,7 @@ def main():
     # '_' + r.id + '_' + r.tag + '_300dpi.jpg' from parts/05_tools_a.js).
     for note in (
         "Output sharpness depends on your original file.",
-        "Works best on a desktop browser. Large 24 x 36 in exports can exceed "
+        "Works best on a desktop browser. Large 24 × 36 in exports can exceed "
         "Etsy's 20 MB per-file limit depending on artwork detail.",
     ):
         check(note in ttext, "tools page: honest note present", note[:48] + "...")
@@ -596,9 +612,9 @@ def main():
                                "promo-coffee",
                                "landing-pet", "landing-house", "landing-memorial"],
         "pattern/quiz.html": ["quiz-start", "quiz-complete", "quiz-to-pattern"],
-        "pattern/app.html": ["pattern-generate", "pattern-pdf",
-                             "large-chart-try", "pro-modal-open", "pro-buy-click",
-                             "pro-unlock-success", "promo-coffee"],
+        "pattern/app.html": ["pattern-generate", "pattern-pdf", "pro-pdf",
+                             "tiled-pdf-try", "project-save-try", "pro-modal-open",
+                             "pro-buy-click", "pro-unlock-success", "promo-coffee"],
         "pattern/pet-photo-to-cross-stitch.html": ["landing-start", "promo-coffee"],
         "pattern/house-portrait-cross-stitch.html": ["landing-start", "promo-coffee"],
         "pattern/pet-memorial-cross-stitch.html": ["landing-start", "promo-coffee"],
@@ -636,6 +652,22 @@ def main():
     priv_raw = read("privacy.html")
     check("one anonymous action each" in priv_raw,
           "privacy note covers the anonymous action counts")
+
+    # 9f. Copy rules for the Pro change: one size note, no seller promises,
+    # no "yours forever", no British spellings, no unspaced size note.
+    print()
+    for rel in ("index.html", "pattern/index.html", "pattern/pet-photo-to-cross-stitch.html",
+                "pattern/house-portrait-cross-stitch.html", "pattern/pet-memorial-cross-stitch.html"):
+        raw = read(rel)
+        for gone in ("yours forever", "sells patterns", "listing images come with it",
+                     "150x150", "200x200", "200 x 200", "150 x 150"):
+            check(gone not in raw, f"copy rule keeps {gone!r} out: {rel}")
+    for rel in PAGES + [APP]:
+        raw = read(rel)
+        for brit in ("colour", "favourite", "grey", "centre", "neighbour"):
+            check(brit not in raw.lower(), f"US spelling, no {brit!r}: {rel}")
+    check(os.path.isfile(os.path.join(ROOT, "assets/pro-pdf-preview.png")),
+          "the Pro preview image is in assets")
 
     # 10. Placeholders
     print()
